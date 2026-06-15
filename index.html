@@ -1,0 +1,2473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SUPERLUMINAL — a field guide to faster-than-light travel</title>
+<meta name="description" content="Twelve faster-than-light drives from fiction and physics, flown on the same route — Sol to Proxima Centauri — and judged by the same clocks.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%237fd4ff' stroke-width='2'/%3E%3Cpath d='M4 16h24M22 10l6 6-6 6' fill='none' stroke='%23ffb454' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#04060a;
+  --line:rgba(140,196,255,.22);
+  --line2:rgba(140,196,255,.10);
+  --ink:#c9d6e4;
+  --dim:#5e7186;
+  --faint:#36475c;
+  --cyan:#7fd4ff;
+  --amber:#ffb454;
+  --red:#ff5359;
+  --green:#69e2b0;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --disp:'Michroma',var(--mono);
+  --serif:'Spectral',Georgia,serif;
+  --accent:#7fd4ff;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:var(--mono);color:var(--ink);font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none}
+canvas#gl{position:fixed;inset:0;display:block}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:2;
+  background:radial-gradient(ellipse at 50% 48%, transparent 55%, rgba(0,0,5,.55) 100%)}
+#fader{position:fixed;inset:0;background:#000;z-index:60;pointer-events:none;opacity:1;transition:opacity 1.6s ease}
+#fader.fast{transition:opacity .25s ease}
+#fader.white{background:#eaf2ff}
+
+/* ---------- chrome ---------- */
+#masthead{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:flex-start;
+  justify-content:space-between;padding:18px 22px;pointer-events:none}
+#masthead .brand{pointer-events:auto;cursor:pointer}
+#masthead h1{font-family:var(--disp);font-weight:400;font-size:15px;letter-spacing:.42em;color:#e8f2fc}
+#masthead .sub{margin-top:6px;font-size:8.5px;letter-spacing:.34em;color:var(--dim)}
+#masthead .btns{display:flex;gap:8px;pointer-events:auto}
+.chromebtn{font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;color:var(--dim);
+  background:rgba(4,8,14,.55);border:1px solid var(--line2);padding:7px 12px;cursor:pointer;transition:.18s}
+.chromebtn:hover{color:var(--cyan);border-color:var(--line)}
+.chromebtn.on{color:var(--cyan);border-color:var(--line)}
+
+/* ---------- index ---------- */
+#index{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:90px 24px 70px;overflow-y:auto;background:linear-gradient(180deg, rgba(4,6,10,.25), rgba(4,6,10,.62) 80%)}
+#index .wrap{width:min(840px,100%)}
+#index .grouphead{font-size:9px;letter-spacing:.34em;color:var(--amber);margin:22px 0 8px;display:flex;gap:14px;align-items:center}
+#index .grouphead::after{content:"";flex:1;height:1px;background:var(--line2)}
+.row{display:grid;grid-template-columns:58px 1fr 168px 150px;gap:14px;align-items:center;
+  padding:10px 12px;border:1px solid transparent;border-left:2px solid transparent;cursor:pointer;transition:.15s}
+.row:hover,.row.sel{border-color:var(--line2);border-left-color:var(--accent);background:rgba(127,212,255,.035)}
+.row .num{font-size:10px;color:var(--faint);letter-spacing:.18em}
+.row.sel .num{color:var(--accent)}
+.row .name{font-family:var(--disp);font-size:13.5px;letter-spacing:.14em;color:#dde9f5}
+.row:hover .name,.row.sel .name{color:var(--accent)}
+.row .src{margin-top:4px;font-size:9px;letter-spacing:.12em;color:var(--dim)}
+.row .klass{font-size:8.5px;letter-spacing:.2em;color:var(--faint);text-transform:uppercase;text-align:right}
+.row .bar{height:26px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.row .bar .track{height:2px;background:var(--line2);position:relative}
+.row .bar .fill{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.85}
+.row .bar .lab{font-size:8.5px;color:var(--faint);letter-spacing:.14em;text-align:right}
+#index .strip{margin-top:26px;text-align:center;font-size:9px;letter-spacing:.26em;color:var(--faint);line-height:2}
+
+/* ---------- placard ---------- */
+#placard{position:fixed;top:0;left:0;bottom:0;width:392px;z-index:15;padding:86px 26px 110px;
+  background:linear-gradient(90deg, rgba(3,5,9,.92), rgba(3,5,9,.78));border-right:1px solid var(--line2);
+  overflow-y:auto;transform:translateX(0);transition:transform .45s cubic-bezier(.6,0,.3,1)}
+#placard.hidden{transform:translateX(-100%)}
+#placard::-webkit-scrollbar{width:3px}
+#placard::-webkit-scrollbar-thumb{background:var(--faint)}
+#placard .num{font-size:10px;letter-spacing:.26em;color:var(--accent)}
+#placard h2{font-family:var(--disp);font-weight:400;font-size:21px;letter-spacing:.1em;color:#eef5fc;margin:10px 0 4px}
+#placard .src{font-size:9.5px;letter-spacing:.16em;color:var(--dim);line-height:1.9}
+#placard .klass{display:inline-block;margin-top:10px;font-size:8.5px;letter-spacing:.22em;color:var(--accent);
+  border:1px solid var(--line);padding:4px 9px;text-transform:uppercase}
+#placard .quote{font-family:var(--serif);font-style:italic;font-size:13.5px;line-height:1.7;color:#9fb2c6;
+  margin:18px 0 0;padding-left:12px;border-left:1px solid var(--line)}
+#placard .quote .who{display:block;margin-top:6px;font-family:var(--mono);font-style:normal;font-size:8.5px;letter-spacing:.2em;color:var(--faint)}
+#placard section{margin-top:20px}
+#placard section h3{font-size:8.5px;letter-spacing:.3em;color:var(--amber);margin-bottom:8px}
+#placard section p{font-family:var(--serif);font-size:13.8px;line-height:1.66;color:#c2cfdd}
+#placard ul.nums{list-style:none}
+#placard ul.nums li{font-size:10.5px;line-height:1.7;color:#aebfd1;padding:5px 0;border-bottom:1px solid var(--line2)}
+#placard ul.nums li b{color:#e6eef7;font-weight:500}
+#placard .chip{display:inline-block;font-size:9px;letter-spacing:.2em;padding:4px 10px;border:1px solid}
+#placard .chip.ok{color:var(--green);border-color:rgba(105,226,176,.4)}
+#placard .chip.dim{color:var(--dim);border-color:var(--line2)}
+#placard .chip.warn{color:var(--amber);border-color:rgba(255,180,84,.4)}
+#placard .chip.bad{color:var(--red);border-color:rgba(255,83,89,.45)}
+#placard .causnote{margin-top:8px;font-size:10px;line-height:1.7;color:var(--dim)}
+#placard .also{margin-top:22px;padding-top:14px;border-top:1px solid var(--line2);font-size:9.5px;letter-spacing:.14em;color:var(--dim)}
+#placard .also a{color:var(--cyan);text-decoration:none;cursor:pointer;letter-spacing:.14em}
+#placard .also a:hover{text-decoration:underline}
+#placard .simnote{margin-top:18px;font-size:9.5px;line-height:1.8;color:var(--faint)}
+#ptab{position:fixed;left:392px;top:50%;z-index:16;transform:translateY(-50%);writing-mode:vertical-rl;
+  font-size:8.5px;letter-spacing:.3em;color:var(--dim);background:rgba(3,5,9,.8);border:1px solid var(--line2);
+  border-left:none;padding:14px 6px;cursor:pointer;transition:left .45s cubic-bezier(.6,0,.3,1)}
+#ptab:hover{color:var(--cyan)}
+#placard.hidden + #ptab{left:0}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;z-index:12;pointer-events:none}
+#gauges{position:absolute;top:84px;right:22px;width:218px;display:flex;flex-direction:column;gap:12px}
+.gauge .glab{display:flex;justify-content:space-between;font-size:8.5px;letter-spacing:.2em;color:var(--dim);margin-bottom:5px}
+.gauge .glab .gval{color:#dfe9f3;letter-spacing:.08em}
+.gauge .gtrack{height:3px;background:var(--line2);position:relative}
+.gauge .gfill{position:absolute;left:0;top:0;bottom:0;background:var(--accent);transition:width .12s linear}
+.gauge.alert .gfill{background:var(--red)}
+.gauge.alert .glab .gval{color:var(--red)}
+#gauges .throttle{pointer-events:auto;margin-top:4px}
+#gauges .throttle input{width:100%;appearance:none;background:transparent;cursor:pointer}
+#gauges .throttle input::-webkit-slider-runnable-track{height:2px;background:var(--line)}
+#gauges .throttle input::-webkit-slider-thumb{appearance:none;width:9px;height:16px;margin-top:-7px;background:var(--accent);border:none}
+#clocks{position:absolute;left:22px;bottom:24px;font-size:11px;line-height:1.95;letter-spacing:.1em;color:#b9c8d8}
+#clocks .lab{display:inline-block;width:64px;color:var(--faint);font-size:9px;letter-spacing:.22em}
+#clocks .v{color:#e8f0f8}
+#clocks .sub{color:var(--dim);font-size:9.5px}
+#caption{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);max-width:620px;text-align:center;
+  font-size:10px;letter-spacing:.18em;color:var(--dim);line-height:1.9;opacity:0;transition:opacity .8s}
+#caption.show{opacity:1}
+#engagebar{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(520px,90vw);
+  display:flex;flex-direction:column;align-items:center;gap:9px;pointer-events:auto}
+#route{font-size:9px;letter-spacing:.26em;color:var(--dim)}
+#engage{font-family:var(--mono);width:100%;padding:13px 0;font-size:12px;letter-spacing:.42em;text-indent:.42em;
+  color:var(--accent);background:rgba(4,8,14,.6);border:1px solid var(--accent);cursor:pointer;transition:.2s}
+#engage:hover{background:rgba(127,212,255,.1)}
+#engage:disabled{color:var(--faint);border-color:var(--line2);cursor:default;background:transparent}
+#status{font-size:9.5px;letter-spacing:.22em;color:var(--amber);min-height:14px}
+
+/* ---------- summary ---------- */
+#summary{position:fixed;left:50%;top:57%;transform:translate(-50%,-46%) scale(.985);z-index:30;width:min(520px,92vw);
+  background:rgba(3,6,10,.92);border:1px solid var(--line);padding:26px 28px;opacity:0;pointer-events:none;
+  transition:opacity .5s, transform .5s}
+#summary.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+#summary h3{font-family:var(--disp);font-weight:400;font-size:13px;letter-spacing:.22em;color:var(--accent);margin-bottom:4px}
+#summary .where{font-size:9px;letter-spacing:.24em;color:var(--dim);margin-bottom:16px}
+#summary .rows div{display:flex;justify-content:space-between;gap:18px;font-size:11px;letter-spacing:.08em;
+  padding:7px 0;border-bottom:1px solid var(--line2)}
+#summary .rows .k{color:var(--dim);font-size:9.5px;letter-spacing:.18em}
+#summary .rows .v{color:#e8f0f8;text-align:right}
+#summary .rows .v.warn{color:var(--amber)} #summary .rows .v.bad{color:var(--red)} #summary .rows .v.ok{color:var(--green)}
+#summary .btns{display:flex;gap:8px;margin-top:20px}
+#summary .btns button{flex:1;font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;color:var(--ink);
+  background:none;border:1px solid var(--line2);padding:10px 0;cursor:pointer;transition:.18s}
+#summary .btns button:hover{color:var(--cyan);border-color:var(--line)}
+
+/* ---------- compare ---------- */
+#compare{position:fixed;inset:0;z-index:40;background:rgba(3,5,9,.96);display:none;overflow-y:auto;padding:90px 28px 60px}
+#compare.show{display:block}
+#compare .wrap{width:min(960px,100%);margin:0 auto}
+#compare h2{font-family:var(--disp);font-weight:400;font-size:15px;letter-spacing:.3em;color:#e8f2fc;margin-bottom:6px}
+#compare .note{font-size:9.5px;letter-spacing:.18em;color:var(--dim);margin-bottom:28px;line-height:2}
+#compare table{width:100%;border-collapse:collapse;font-size:10.5px}
+#compare th{font-size:8.5px;letter-spacing:.22em;color:var(--amber);text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);font-weight:400}
+#compare th:first-child{text-align:left}
+#compare td{padding:9px 10px;border-bottom:1px solid var(--line2);text-align:right;color:#bccbdb;white-space:nowrap}
+#compare td:first-child{text-align:left;color:#e2ecf6;letter-spacing:.1em}
+#compare td .mini{display:block;font-size:8.5px;color:var(--faint);letter-spacing:.14em;margin-top:2px}
+#compare .bars{margin:34px 0 8px}
+#compare .cbar{display:grid;grid-template-columns:200px 1fr 120px;gap:14px;align-items:center;padding:7px 0}
+#compare .cbar .cname{font-size:10px;letter-spacing:.14em;color:#d8e4ef;text-align:right}
+#compare .cbar .ctrack{height:3px;background:var(--line2);position:relative}
+#compare .cbar .cfill{position:absolute;left:0;top:0;bottom:0}
+#compare .cbar .cval{font-size:9.5px;color:var(--dim);letter-spacing:.1em}
+#compare .legend{margin-top:26px;font-size:9.5px;line-height:2.1;color:var(--dim);letter-spacing:.1em}
+#compare .thesis{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);font-family:var(--serif);
+  font-style:italic;font-size:14px;color:#9fb2c6;letter-spacing:.04em}
+
+/* ---------- tachyon diagram ---------- */
+#minkowski{position:fixed;right:34px;top:50%;transform:translateY(-50%);z-index:14;display:none;
+  background:rgba(3,6,10,.85);border:1px solid var(--line2);padding:18px}
+#minkowski.show{display:block}
+#minkowski .ctl{display:flex;gap:18px;margin-top:12px;pointer-events:auto}
+#minkowski .ctl label{font-size:8.5px;letter-spacing:.18em;color:var(--dim);display:flex;flex-direction:column;gap:6px;flex:1}
+#minkowski .ctl input{appearance:none;background:transparent;cursor:pointer}
+#minkowski .ctl input::-webkit-slider-runnable-track{height:2px;background:var(--line)}
+#minkowski .ctl input::-webkit-slider-thumb{appearance:none;width:9px;height:16px;margin-top:-7px;background:var(--accent);border:none}
+#minkowski .verdict{margin-top:10px;font-size:9.5px;letter-spacing:.16em;min-height:28px;line-height:1.8;color:var(--amber)}
+
+/* spacetime inset (krasnikov) */
+#inset{position:fixed;right:34px;bottom:96px;z-index:14;display:none;background:rgba(3,6,10,.85);
+  border:1px solid var(--line2);padding:12px}
+#inset.show{display:block}
+#inset .cap{font-size:8px;letter-spacing:.22em;color:var(--faint);margin-top:8px;text-align:center}
+
+#errbox{position:fixed;left:50%;bottom:50%;transform:translate(-50%,50%);z-index:99;display:none;
+  background:#1a0608;border:1px solid var(--red);color:#ffb3b6;font-size:11px;line-height:1.8;
+  padding:18px 22px;max-width:560px;letter-spacing:.05em}
+body[data-view="index"] #hud,body[data-view="index"] #placard,body[data-view="index"] #ptab{display:none}
+body:not([data-view="index"]) #index{display:none}
+body[data-view="compare"] #hud{display:none}
+body:not([data-view="exhibit"]) #minkowski,body:not([data-view="exhibit"]) #inset{display:none!important}
+@media (max-width:1100px){
+  #compare th,#compare td{padding:7px 6px;font-size:9px}
+  #compare td .mini{font-size:7.5px}
+}
+@media (max-width:900px){
+  #placard{width:min(86vw,392px)}
+  #ptab{left:min(86vw,392px)}
+  .row{grid-template-columns:44px 1fr 110px}
+  .row .klass{display:none}
+  #gauges{width:170px;top:76px;right:14px}
+  #minkowski{right:8px;left:8px;transform:none;top:auto;bottom:120px}
+}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+} }
+</script>
+</head>
+<body data-view="index">
+<canvas id="gl"></canvas>
+<div id="vignette"></div>
+
+<header id="masthead">
+  <div class="brand" id="brand">
+    <h1>SUPERLUMINAL</h1>
+    <div class="sub">A FIELD GUIDE TO FASTER-THAN-LIGHT TRAVEL</div>
+  </div>
+  <div class="btns">
+    <button class="chromebtn" id="btnIndex">INDEX</button>
+    <button class="chromebtn" id="btnCompare">COMPARE</button>
+    <button class="chromebtn" id="btnSound">SOUND ON</button>
+  </div>
+</header>
+
+<div id="index"><div class="wrap" id="menu"></div></div>
+
+<aside id="placard"></aside>
+<div id="ptab">PLACARD</div>
+
+<div id="hud">
+  <div id="gauges"></div>
+  <div id="caption"></div>
+  <div id="clocks"></div>
+  <div id="engagebar">
+    <div id="route">SOL → PROXIMA CENTAURI · 4.2465 LY</div>
+    <button id="engage">ENGAGE</button>
+    <div id="status"></div>
+  </div>
+</div>
+
+<div id="minkowski"></div>
+<div id="inset"></div>
+
+<div id="summary">
+  <h3 id="sumtitle">ARRIVAL</h3>
+  <div class="where" id="sumwhere">PROXIMA CENTAURI · 4.2465 LY FROM SOL</div>
+  <div class="rows" id="sumrows"></div>
+  <div class="btns">
+    <button id="sumAgain">RUN AGAIN</button>
+    <button id="sumNext">NEXT DRIVE</button>
+    <button id="sumIndex">INDEX</button>
+  </div>
+</div>
+
+<div id="compare"><div class="wrap" id="comparewrap"></div></div>
+<div id="fader"></div>
+<div id="errbox"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+/* ============================================================
+   CONSTANTS + HELPERS
+============================================================ */
+const D_LY = 4.2465;                 // Sol -> Proxima Centauri
+const YR_S = 31557600;               // Julian year, seconds
+const $ = s => document.querySelector(s);
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp = (a,b,t)=>a+(b-a)*t;
+const ease = t=>t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const fmtInt = n=>Math.round(n).toLocaleString('en-US');
+
+// format a duration given in YEARS
+function fmtDur(yr){
+  if(yr===0) return '0';
+  const s = Math.abs(yr)*YR_S, sg = yr<0?'−':'';
+  if(s<1)        return sg+(s*1000).toFixed(0)+' ms';
+  if(s<120)      return sg+s.toFixed(1)+' s';
+  if(s<7200)     return sg+(s/60).toFixed(1)+' min';
+  if(s<86400*3)  return sg+(s/3600).toFixed(1)+' h';
+  if(s<86400*366)return sg+(s/86400).toFixed(1)+' d';
+  if(Math.abs(yr)<100) return sg+Math.abs(yr).toFixed(2)+' yr';
+  return sg+Math.abs(yr).toLocaleString('en-US',{maximumFractionDigits:0})+' yr';
+}
+function fmtC(mult){
+  if(mult>=1e5) {
+    const e = Math.floor(Math.log10(mult));
+    return (mult/10**e).toFixed(1)+'×10'+sup(e)+' c';
+  }
+  if(mult>=1000) return fmtInt(mult)+' c';
+  if(mult>=10) return mult.toFixed(0)+' c';
+  if(mult<1) return mult.toFixed(3)+' c';
+  return mult.toFixed(2).replace(/\.?0+$/,'')+' c';
+}
+function sup(n){ const m={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+  return String(n).split('').map(c=>m[c]||c).join(''); }
+function fmtX(n){ // compression factor
+  if(n<1.05) return '×1 (real time)';
+  if(n<1000) return '×'+n.toFixed(0);
+  const e=Math.floor(Math.log10(n)); return '×'+(n/10**e).toFixed(1)+'×10'+sup(e);
+}
+
+/* ============================================================
+   DATA — the twelve exhibits
+   (numbers fact-checked against canon/primary sources; where
+   canon is ambiguous the placard says so)
+============================================================ */
+const EXHIBITS = [
+{ id:'photon', num:'FTL-00', name:'PHOTON', group:'BASELINE',
+  accent:'#cfd8e3', klass:'control run',
+  source:'Maxwell (1865) · Einstein (1905)',
+  menu:{src:'the speed limit itself — control run', bar:{type:'log', v:1, lab:'1 c'}},
+  speed:{kind:'cruise', c:1},
+  quote:null,
+  mechanism:'Light is the control group: electromagnetic radiation at c — not an engineering ceiling but the conversion factor between space and time. Every drive in this collection is an attempt to beat this run.',
+  physics:'c is exact by definition (it defines the metre). Massless particles must move at c, and no signal or mass may exceed it without the consequences catalogued in FTL-11.',
+  numbers:[
+    '<b>c = 299,792,458 m/s</b> — exact, by definition',
+    'Sol → Proxima: <b>4.25 years</b> Earth frame',
+    'Round-trip signal: <b>8.49 years</b>',
+    'Photon proper time en route: <b>zero</b> — a null path; light does not age'
+  ],
+  causality:{chip:'COMPLIANT', cls:'ok', note:'The baseline. Everything at or below c keeps cause before effect in every reference frame.'},
+  simnote:'Transit compressed ×3.5 million (4.25 yr → 38 s). The ship clock reads zero for the entire run; that is not a bug.',
+  seealso:[]
+},
+{ id:'warp', num:'FTL-01', name:'WARP DRIVE', group:'FICTION',
+  accent:'#66b8ff', klass:'subspace bubble',
+  source:'Star Trek — Gene Roddenberry, 1966 · TNG-era scale',
+  menu:{src:'Star Trek · 1966', bar:{type:'log', v:3053, lab:'3,053 c'}},
+  speed:{kind:'cruise', c:3053, note:'warp 9.975'},
+  quote:{text:'The impossible has happened… we are now traveling at a speed never achieved by any earth vessel.', who:'CAPT. KIRK, "WHERE NO MAN HAS GONE BEFORE" (1966)'},
+  mechanism:'Twin nacelles channel matter/antimatter plasma to generate a subspace field: a bubble of distorted spacetime that moves while the ship inside it rests. Speed rises with warp factor and tends to infinity at warp 10 — a value the scale forbids.',
+  physics:'The one fictional drive with a real metric named after it. Miguel Alcubierre has said the 1994 warp-drive paper began with watching Star Trek and asking whether general relativity allowed it. It does — at a price. See FTL-08.',
+  numbers:[
+    'TNG scale: <b>v = w<sup>10/3</sup> c</b> for warp ≤ 9',
+    'warp 6 = <b>392 c</b> · warp 9 = <b>1,516 c</b>',
+    'warp 9.975 ≈ <b>3,053 c</b> — Voyager\'s stated sustainable cruise',
+    'Above warp 9 the official curve was drawn by hand (Okuda); this throttle interpolates the published anchors',
+    'Proxima at warp 9.975: <b>≈ 12.2 hours</b>'
+  ],
+  causality:{chip:'UNADDRESSED', cls:'dim', note:'Canon does not engage the problem; subspace radio conveniently outruns the ships. A real warp bubble inherits FTL-08\'s causality bill.'},
+  simnote:'Throttle is live during transit; the simulation recomputes ETA and compression as you move it. Star streaks are homage — the rubber-band effect debuted in The Motion Picture (1979).',
+  seealso:['alcubierre']
+},
+{ id:'hyper', num:'FTL-02', name:'HYPERDRIVE', group:'FICTION',
+  accent:'#4f7dff', klass:'higher dimension',
+  source:'Star Wars — George Lucas, 1977 · term: pulp SF, 1931',
+  menu:{src:'Star Wars · 1977', bar:{type:'log', v:4.5e6, lab:'~10⁶·⁷ c'}},
+  speed:{kind:'cruise', c:4.5e6, note:'Class 0.5, derived'},
+  quote:{text:'She\'ll make point five past lightspeed. She may not look like much, but she\'s got it where it counts.', who:'HAN SOLO, A NEW HOPE (1977)'},
+  mechanism:'A hypermatter reactor throws the ship into hyperspace — a parallel dimension where effective speeds are millions of c. Real-space masses cast "shadows" there, so routes follow charted lanes; jumping blind risks ending a trip inside a star.',
+  physics:'No higher-dimensional shortcut is on offer in known physics: extra-dimension (braneworld) models do not provide one, and a traversable shortcut through any geometry needs the exotic matter of FTL-09. The word is older than the film: "hyperspace" appears in pulp SF by 1931 (Campbell) and Asimov\'s Foundation made the Jump routine by 1942.',
+  numbers:[
+    'Millennium Falcon: <b>Class 0.5</b> hyperdrive (lower = faster)',
+    'Benchmark (Thrawn: Treason): Class 2.0 makes 8 ly in 3.7 min ≈ <b>1.1×10⁶ c</b>',
+    'Class 0.5 scaled: <b>≈ 4.5×10⁶ c</b> — derived from journey times, never stated in canon',
+    'Proxima: <b>≈ 30 seconds</b>'
+  ],
+  causality:{chip:'UNADDRESSED', cls:'dim', note:'Canon is silent. Any dimension whose geodesics beat real-space light cones raises the same antitelephone problem as FTL-11.'},
+  simnote:'Jump visuals follow the films: pseudomotion star-streak, then the blue dimension. Transit shown ×2.3 slower than the derived 30 s, for legibility.',
+  seealso:['wormhole']
+},
+{ id:'jump', num:'FTL-03', name:'JUMP DRIVE', group:'FICTION',
+  accent:'#ff9d4d', klass:'instantaneous relocation',
+  source:'Battlestar Galactica — 2004 reimagining (orig. 1978)',
+  menu:{src:'Battlestar Galactica · 2004', bar:{type:'instant', lab:'instant'}},
+  speed:{kind:'instant', note:'spool + compute'},
+  quote:{text:'All hands, prepare for FTL jump.', who:'STANDING ORDER, BS-75 GALACTICA'},
+  mechanism:'The FTL drive spools, a jump solution is computed, and the ship is elsewhere — no transit, no tunnel, just relocation. Accuracy decays with range: beyond the Red Line, error ellipses grow until a jump may put you inside terrain. Under Cylon pursuit the fleet jumped every 33 minutes, 237 times in a row.',
+  physics:'Instantaneous relocation is the wormhole picture with the tunnel deleted — and it inherits the same bill (FTL-09). "Instant" is also frame-dependent: simultaneity is not absolute, so a jump that is instant for the fleet is time travel for somebody else.',
+  numbers:[
+    'Transit time: <b>Δt = 0</b>',
+    'Constraint: FTL spool-up + jump computation',
+    '<b>Red Line</b>: maximum range at acceptable nav error',
+    'Observed combat cadence: <b>every 33 minutes</b> for five days ("33", 2004)'
+  ],
+  causality:{chip:'VIOLABLE', cls:'warn', note:'Instant displacement defines a preferred simultaneity; chain two jumps in different frames and you can return before you left. Canon never tries.'},
+  simnote:'Spool time compressed. Jump error displayed is cosmetic; the route is well inside the Red Line.',
+  seealso:['wormhole','fold']
+},
+{ id:'fold', num:'FTL-04', name:'FOLDSPACE', group:'FICTION',
+  accent:'#c8a96e', klass:'spatial fold',
+  source:'Dune — Frank Herbert, 1965',
+  menu:{src:'Dune · 1965', bar:{type:'instant', lab:'instant'}},
+  speed:{kind:'instant', note:'Navigator-guided'},
+  quote:{text:'Travel without moving.', who:'PRINCESS IRULAN, DUNE (1984 FILM)'},
+  mechanism:'Holtzman-effect drives fold space so that origin and destination touch; the Heighliner crosses the crease in no time at all. Propulsion was never the hard part — navigation is. A fold can end inside a star, so Guild Navigators, steeped in spice, use prescience to see the safe path before taking it.',
+  physics:'Folding space IS the wormhole diagram — the one drawn on every napkin: bend the sheet, punch through. The napkin needs FTL-09\'s exotic matter to hold the hole open. Herbert\'s navigation hazard is real too: FTL-08\'s bubble is causally cut off from what lies ahead. You cannot see where you are going.',
+  numbers:[
+    'Transit time: <b>Δt = 0</b>',
+    'Hazard: uncharted mass along the fold',
+    'Mitigation: prescient route survey before committing',
+    'This simulation scans <b>16,384 candidate folds</b> per departure'
+  ],
+  causality:{chip:'VIOLABLE', cls:'warn', note:'Any zero-time crossing is frame-relative; the Spacing Guild does not discuss it, and no one asks the Guild twice.'},
+  simnote:'The fold is rendered as a literal crease in the camera field. Hazard-scan figures are invented for instrumentation; Herbert gives none.',
+  seealso:['wormhole','jump']
+},
+{ id:'improb', num:'FTL-05', name:'INFINITE IMPROBABILITY DRIVE', group:'FICTION',
+  accent:'#ff6fae', klass:'probability engine',
+  source:'The Hitchhiker\'s Guide to the Galaxy — Douglas Adams, 1979',
+  menu:{src:'Hitchhiker\'s Guide · 1979', bar:{type:'instant', lab:'≈ instant'}},
+  speed:{kind:'instant', note:'improbability collapse'},
+  quote:{text:'The ship passes through every conceivable point in every conceivable universe almost simultaneously.', who:'THE GUIDE, ON THE HEART OF GOLD'},
+  mechanism:'Quantum mechanics assigns a tiny but nonzero probability to a ship simply being somewhere else. The Infinite Improbability Drive treats that number as a dial: spin it to infinite improbability, pass through everywhere at once, and collapse back to normality at your destination — pausing, en route, to turn incoming missiles into a sperm whale and a bowl of petunias.',
+  physics:'The exponent is honest: macroscopic tunneling probabilities really do look like 1 in 2 to the power of a number with six digits. Physics declines only the dial. (Engine assembly, per the Guide: one Bambleweeny 57 Sub-Meson Brain, one atomic vector plotter, one strong Brownian-motion producer — say a nice hot cup of tea.)',
+  numbers:[
+    'Rescue of two hitchhikers from open space: <b>2<sup>276,709</sup> : 1 against</b>',
+    'Missiles → whale + petunias: <b>8,767,128 : 1 against</b>',
+    'Transit time: indeterminate, then <b>retroactively zero</b>',
+    'Side effects: temporary; mostly'
+  ],
+  causality:{chip:'UNADDRESSED', cls:'dim', note:'Deliberately. The drive was invented to remove "all that tedious mucking about in hyperspace," not to answer questions.'},
+  simnote:'During transit the renderer borrows other exhibits\' physics at random. This is canon-accurate behavior.',
+  seealso:[]
+},
+{ id:'immaterium', num:'FTL-06', name:'THE IMMATERIUM', group:'FICTION',
+  accent:'#b44dff', klass:'parallel un-space',
+  source:'Warhammer 40,000 — Games Workshop, 1987',
+  menu:{src:'Warhammer 40,000 · 1987', bar:{type:'random', lab:'unreliable'}},
+  speed:{kind:'random'},
+  quote:{text:'Travel by warp is to Chaos as a voyage by sea is to the weather.', who:'IMPERIAL NAVIS PRIMER'},
+  mechanism:'Ships translate bodily into the Warp — an ocean of psychic un-space — and ride its currents behind a Gellar field, which keeps the ship in and what lives there out. Navigators steer by the Astronomican, a psychic lighthouse lit by the Emperor. Distance in the Warp is weather: the same route may take weeks or years, and recorded arrivals precede departures.',
+  physics:'There is no Immaterium. But "transit time decoupled from distance" is exactly what general relativity\'s shortcuts promise (FTL-08 through FTL-10) — causality bill included. 40K is unusual among fictions for paying the bill on-page: the dice roll on this exhibit can land you home before you left.',
+  numbers:[
+    'Transit time: <b>drawn, not computed</b>',
+    'This sim: lognormal roll, median <b>21 days</b>, tail to years',
+    'P(arrive before departure): <b>≈ 2%</b> — rare, canonical',
+    'Gellar field integrity: do not let it reach zero'
+  ],
+  causality:{chip:'VIOLATED', cls:'bad', note:'Canon admits retrocausal arrivals outright — the only fiction in this collection that does.'},
+  simnote:'Each engagement rolls a new transit time; re-run for a different verdict. Field flickers are decorative. Probably.',
+  seealso:['tachyon']
+},
+{ id:'gate', num:'FTL-07', name:'STARGATE', group:'FICTION',
+  accent:'#69d8e8', klass:'wormhole network',
+  source:'Stargate — Emmerich/Devlin, 1994 · SG-1, 1997',
+  menu:{src:'Stargate · 1994', bar:{type:'instant', lab:'instant ◆'}},
+  speed:{kind:'instant', infra:true, note:'gate required at far end'},
+  quote:{text:'It took us fifteen years and three supercomputers to MacGyver a system for the gate on Earth.', who:'DR. SAMANTHA CARTER, SG-1'},
+  mechanism:'A gate pair holds an artificial wormhole open between fixed rings. The event horizon dematerializes whatever steps in, transmits the pattern, and reassembles it at the far gate. Addresses are seven symbols — six to fix a point in space, one for origin. Matter moves one way per wormhole; the connection holds for 38 minutes, then drops.',
+  physics:'A network of wormholes with anchored mouths is exactly the configuration physicists study (see FTL-09) — and anchoring is the honest part: somebody had to carry each gate there, slower than light, long ago. Infrastructure first, magic second. That rule turns out to be load-bearing across this entire field; see FTL-10.',
+  numbers:[
+    'Transit: <b>Δt ≈ 0</b> once dialed',
+    'Address: <b>7 symbols</b> — 6 coordinates + point of origin',
+    'Maximum connection: <b>38 minutes</b>',
+    'Constraint: <b>a gate must already be there</b> — seeded at sublight, ages ago'
+  ],
+  causality:{chip:'VIOLABLE', cls:'warn', note:'Take one gate of a pair on a relativistic round trip and the pair becomes a time machine (FTL-09). SG-1 brushed this once ("1969") and wisely drove on.'},
+  simnote:'Dialing compressed; chevron count and 38-minute window per canon. The kawoosh is not survivable and is rendered from a respectful distance.',
+  seealso:['wormhole','krasnikov']
+},
+{ id:'alcubierre', num:'FTL-08', name:'ALCUBIERRE METRIC', group:'THEORY',
+  accent:'#5ee6c8', klass:'metric engineering',
+  source:'Miguel Alcubierre, 1994 · Class. Quantum Grav. 11 L73',
+  menu:{src:'Alcubierre · 1994 · CQG 11 L73', bar:{type:'log', v:10, lab:'arbitrary'}},
+  speed:{kind:'cruise', c:10, note:'as simulated; arbitrary in principle'},
+  quote:{text:'…within the framework of general relativity and without the introduction of wormholes, it is possible to modify a spacetime in a way that allows a spaceship to travel with an arbitrarily large speed.', who:'M. ALCUBIERRE, 1994 (ABSTRACT)'},
+  mechanism:'Contract spacetime ahead of a bubble, expand it behind. The ship floats in flat space inside, feels no acceleration, and locally never exceeds c — the distance itself is what moves. A valid solution of Einstein\'s field equations, written down after watching Star Trek (FTL-01).',
+  physics:'The metric is legal; the stress-energy that sources it is the problem — negative energy density, in quantities that have been shrinking for thirty years but started absurd. Two further defects are structural: the bubble wall ahead is causally disconnected from the inside (you can neither steer nor stop a superluminal bubble from within — compare FTL-04\'s Navigators), and at FTL speeds the horizon fills the cabin with Hawking radiation (Finazzi–Liberati–Barceló 2009).',
+  numbers:[
+    'Speed: <b>arbitrary in principle</b> — 10 c in this simulation',
+    'Proper acceleration inside: <b>0 g</b> · time dilation inside: <b>none</b>',
+    'Negative energy, 100 m bubble: <b>~10¹⁰ × the observable universe</b> (Pfenning–Ford 1997)',
+    '→ <b>a few solar masses</b> of negative energy (Van Den Broeck 1999)',
+    '→ <b>~500 kg-equivalent</b> claimed via toroidal geometry (White 2011 — contested)',
+    'Steering: <b>impossible from inside</b> (horizon problem)'
+  ],
+  causality:{chip:'VIOLABLE', cls:'warn', note:'Two warp bubbles on crossing routes can be arranged into closed timelike curves (Everett 1996). The metric does not care.'},
+  simnote:'Shown from outside, because the mathematics is the spectacle: grid color marks contraction (blue, ahead) and expansion (red, behind). From inside you would see FTL-01\'s sky, minus the streaks.',
+  seealso:['warp','krasnikov']
+},
+{ id:'wormhole', num:'FTL-09', name:'TRAVERSABLE WORMHOLE', group:'THEORY',
+  accent:'#ffd98a', klass:'exotic topology',
+  source:'Morris & Thorne, 1988 · Am. J. Phys. 56, 395–416 · Interstellar, 2014',
+  menu:{src:'Morris & Thorne · 1988', bar:{type:'instant', lab:'instant ◆'}},
+  speed:{kind:'instant', infra:true, note:'mouths emplaced first'},
+  quote:{text:'Wormholes in spacetime and their use for interstellar travel: a tool for teaching general relativity.', who:'TITLE, AM. J. PHYS. 56 (1988)'},
+  mechanism:'A throat connecting two distant mouths: step through, and the light-years in between are simply not on your route. The paper exists because Carl Sagan asked Kip Thorne in 1985 for a defensible way to move his Contact heroine across the galaxy; Thorne assigned the problem and physics gained a subfield.',
+  physics:'Holding a throat open requires exotic matter threading it — negative energy density, violating the null energy condition (the "flare-out" requirement). Quantum inequalities squeeze that exotic matter into walls absurdly thin and strong; no construction method is known, and the mouths must first be carried into place at sublight. Morris and Thorne\'s design brief was humane: tides under one Earth gravity. The lensed sky you see here is the Interstellar picture — Thorne\'s equations, rendered (James, von Tunzelmann, Franklin & Thorne 2015).',
+  numbers:[
+    'Transit: <b>Δt ≈ 0</b> through the throat',
+    'Requirement: <b>exotic matter</b> at the throat (NEC violation)',
+    'Design constraint (1988): tidal forces <b>< 1 g</b> for travelers',
+    'Constraint: <b>mouths emplaced at sublight first</b>',
+    'Film rendering: DNGR, Double Negative — CQG 32, 065001 (2015)'
+  ],
+  causality:{chip:'VIOLABLE', cls:'warn', note:'Move one mouth relativistically and the pair becomes a time machine (Morris–Thorne–Yurtsever 1988). Hawking\'s chronology protection conjecture (1992) bets that quantum effects slam the door first.'},
+  simnote:'The lensing — background stars swirled into an Einstein ring — is qualitatively faithful; the throat interior is artistic license.',
+  seealso:['gate','fold','alcubierre']
+},
+{ id:'krasnikov', num:'FTL-10', name:'KRASNIKOV TUBE', group:'THEORY',
+  accent:'#9fe05c', klass:'superluminal infrastructure',
+  source:'S. V. Krasnikov, 1995 · Everett & Roman, 1997',
+  menu:{src:'Krasnikov · 1995', bar:{type:'instant', lab:'rail ◆'}},
+  speed:{kind:'infra'},
+  quote:{text:'A Superluminal Subway: The Krasnikov Tube.', who:'EVERETT & ROMAN, PHYS. REV. D 56, 2100 (1997)'},
+  mechanism:'You cannot beat light on the way out — so lay rail. The ship flies to Proxima at 0.999 c, conventionally, modifying the metric in its wake into a tube. Inside the finished tube, light cones are tilted: the return leg rides them home and arrives just after the original departure — Earth time — no matter how far away the star is. FTL as infrastructure, not engine.',
+  physics:'Causally honest in a way nothing else here is: the tube can only be used after it is built at sublight, so the first round trip pays full fare. The walls demand negative energy on the same unphysical scale as FTL-08. One tube produces no time machine. Two antiparallel tubes — one laid out, one laid back — close the loop: timelike curves into your own past (Everett & Roman 1997).',
+  numbers:[
+    'Outbound (lays tube): <b>4.25 yr</b> Earth frame at 0.999 c',
+    'Traveler ages outbound: <b>69 days</b> (γ = 22.4)',
+    'Return inside tube: arrives <b>≈ 11 days after original departure</b>, Earth frame',
+    'En route, Earth-frame observers count <b>two of you</b> — outbound and returning',
+    'Two antiparallel tubes ⇒ <b>closed timelike curves</b>'
+  ],
+  causality:{chip:'SAFE SOLO', cls:'ok', note:'One tube: arrival stays after departure — no causality violation, by construction. Build the return tube and all bets are off.', chip2:'VIOLABLE PAIRED', cls2:'warn'},
+  simnote:'Both legs compressed (outbound ×10⁷). The spacetime inset draws the worldlines as you fly them; the return leg really does slope outside the light cone.',
+  seealso:['alcubierre','tachyon','gate']
+},
+{ id:'tachyon', num:'FTL-11', name:'TACHYON CHANNEL', group:'THEORY',
+  accent:'#ff5d5d', klass:'causality demonstration',
+  source:'Bilaniuk–Deshpande–Sudarshan, 1962 · Feinberg, 1967',
+  menu:{src:'Feinberg · 1967 · the fine print', bar:{type:'signal', lab:'signals only'}},
+  speed:{kind:'signal'},
+  quote:{text:'A more humane name for these particles would be hard to find: ταχύς — swift.', who:'AFTER G. FEINBERG, PHYS. REV. 159, 1089 (1967)'},
+  mechanism:'Not a ship — the fine print for everything else in this building. Tachyons are hypothetical particles with imaginary rest mass: always faster than light, accelerating as they lose energy. You could never ride one. You could try to use them as a radio — and that is where the trouble starts.',
+  physics:'Special relativity makes any faster-than-light signal travel backward in time in some reference frame. Bounce messages between two stations in relative motion and the reply can arrive before the question was sent: the tachyonic antitelephone (Tolman 1917; Benford, Book & Newcomb 1970). The diagram on the right is live — find the settings where the answer precedes the ask. Modern field theory\'s verdict: a "tachyonic" field does not signal at all; it marks an instability that promptly condenses. The Higgs field did exactly this.',
+  numbers:[
+    'Rest mass: <b>imaginary</b> · v > c always · v → ∞ as E → 0',
+    'Antitelephone condition: <b>u·v > c²</b> (signal speed u, station speed v)',
+    'Then: reply arrives <b>before transmission</b> in the home frame',
+    'QFT verdict: tachyonic field = instability → condensation; <b>no signal</b>'
+  ],
+  causality:{chip:'VIOLATED', cls:'bad', note:'By construction. This exhibit is the reason physicists say: faster-than-light, relativity, causality — pick two.'},
+  simnote:'The Minkowski diagram is exact (velocity addition, no approximations). The starfield is decoration; the mathematics is the exhibit.',
+  seealso:['krasnikov','wormhole','immaterium']
+}
+];
+const EX_BY_ID = Object.fromEntries(EXHIBITS.map(e=>[e.id,e]));
+
+/* ============================================================
+   THREE CORE
+============================================================ */
+let renderer, scene, camera, composer, uber, bloom;
+const W = ()=>innerWidth, H = ()=>innerHeight;
+
+try{
+  renderer = new THREE.WebGLRenderer({canvas:$('#gl'), antialias:true, powerPreference:'high-performance'});
+}catch(e){ err('WebGL unavailable: '+e.message); throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(W(),H());
+scene = new THREE.Scene();
+scene.background = new THREE.Color(0x04060a);
+camera = new THREE.PerspectiveCamera(62, W()/H(), .1, 5000);
+camera.position.set(0,0,0);
+
+function err(msg){ const b=$('#errbox'); b.style.display='block'; b.textContent='SUPERLUMINAL fault — '+msg; }
+addEventListener('error', e=>{ if(e.message) err(e.message); });
+
+/* ---------- glsl helpers ---------- */
+const GLSL_NOISE = `
+float hash21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p);
+  float a=hash21(i),b=hash21(i+vec2(1.,0.)),c=hash21(i+vec2(0.,1.)),d=hash21(i+vec2(1.,1.));
+  vec2 u=f*f*(3.-2.*f); return mix(mix(a,b,u.x),mix(c,d,u.x),u.y); }
+float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*vnoise(p); p=p*2.03+11.7; a*=.5; } return v; }
+vec3 hueShift(vec3 col, float a){ vec3 k=vec3(.57735);
+  return col*cos(a)+cross(k,col)*sin(a)+k*dot(k,col)*(1.-cos(a)); }
+`;
+
+/* ---------- far starfield (shell) ---------- */
+const starGroup = new THREE.Group(); scene.add(starGroup);
+let starUniforms;
+{
+  const N=26000, pos=new Float32Array(N*3), col=new Float32Array(N*3), sz=new Float32Array(N), ph=new Float32Array(N);
+  const tmp=new THREE.Vector3();
+  for(let i=0;i<N;i++){
+    tmp.set(Math.random()*2-1,Math.random()*2-1,Math.random()*2-1);
+    if(tmp.lengthSq()<.01||tmp.lengthSq()>1){ i--; continue; }
+    tmp.normalize().multiplyScalar(700+400*Math.random());
+    pos.set([tmp.x,tmp.y,tmp.z],i*3);
+    const t=Math.random();
+    let r,g,b;
+    if(t<.62){ r=.78+.22*Math.random(); g=.82+.18*Math.random(); b=1; }        // blue-white
+    else if(t<.88){ r=1; g=.92+.08*Math.random(); b=.78+.18*Math.random(); }   // warm white
+    else { r=1; g=.55+.25*Math.random(); b=.38+.2*Math.random(); }             // orange-red
+    const v=.5+.5*Math.random();
+    col.set([r*v,g*v,b*v],i*3);
+    sz[i]=Math.random()<.025?2.4+2.2*Math.random():.6+1.3*Math.random();
+    ph[i]=Math.random()*6.283;
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('aCol',new THREE.BufferAttribute(col,3));
+  geo.setAttribute('aSize',new THREE.BufferAttribute(sz,1));
+  geo.setAttribute('aPhase',new THREE.BufferAttribute(ph,1));
+  starUniforms={ uTime:{value:0}, uBright:{value:1}, uPx:{value:renderer.getPixelRatio()} };
+  const mat=new THREE.ShaderMaterial({
+    uniforms:starUniforms, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    vertexShader:`
+      attribute vec3 aCol; attribute float aSize; attribute float aPhase;
+      uniform float uTime,uPx; varying vec3 vCol; varying float vTw;
+      void main(){
+        vCol=aCol; vTw=.78+.22*sin(uTime*(0.4+fract(aPhase)*1.2)+aPhase);
+        vec4 mv=modelViewMatrix*vec4(position,1.);
+        gl_PointSize=aSize*uPx*(900./-mv.z);
+        gl_Position=projectionMatrix*mv;
+      }`,
+    fragmentShader:`
+      uniform float uBright; varying vec3 vCol; varying float vTw;
+      void main(){
+        float d=length(gl_PointCoord-.5);
+        float a=smoothstep(.5,.06,d);
+        gl_FragColor=vec4(vCol*vTw*uBright*a,1.);
+      }`
+  });
+  starGroup.add(new THREE.Points(geo,mat));
+}
+
+/* ---------- milky way shell ---------- */
+let milkyMat;
+{
+  const geo=new THREE.SphereGeometry(1500,48,32);
+  milkyMat=new THREE.ShaderMaterial({
+    side:THREE.BackSide, depthWrite:false, blending:THREE.AdditiveBlending, transparent:true,
+    uniforms:{ uTime:{value:0}, uDim:{value:1} },
+    vertexShader:`varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: GLSL_NOISE + `
+      varying vec3 vP; uniform float uDim;
+      void main(){
+        vec3 d=normalize(vP);
+        vec3 n=normalize(vec3(.42,.86,.28));
+        vec3 t1=normalize(cross(n,vec3(0.,0.,1.))); vec3 t2=cross(n,t1);
+        float lat=dot(d,n);
+        float a=atan(dot(d,t1),dot(d,t2));
+        float band=exp(-lat*lat*26.);
+        float clouds=fbm(vec2(a*2.6,lat*7.)*1.9);
+        float dust=fbm(vec2(a*5.2,lat*15.)+7.31);
+        vec3 col=vec3(.50,.58,.72)*band*(.30+.70*clouds);
+        col-=vec3(.55,.5,.42)*band*smoothstep(.52,.86,dust)*.72;
+        col=max(col,0.);
+        col+=vec3(.40,.20,.16)*band*smoothstep(.965,1.,vnoise(vec2(a*7.,lat*11.)))*.5;
+        gl_FragColor=vec4(col*.34*uDim,1.);
+      }`
+  });
+  starGroup.add(new THREE.Mesh(geo,milkyMat));
+}
+
+/* ---------- near streak field (fly-through) ---------- */
+let streakUniforms;
+{
+  const N=2400;
+  const pos=new Float32Array(N*2*3), head=new Float32Array(N*2), rnd=new Float32Array(N*2);
+  for(let i=0;i<N;i++){
+    const th=Math.random()*6.283, r=4+58*Math.pow(Math.random(),.65);
+    const x=Math.cos(th)*r, y=Math.sin(th)*r, z=-220+260*Math.random();
+    const rr=Math.random();
+    for(let k=0;k<2;k++){
+      pos.set([x,y,z],(i*2+k)*3); head[i*2+k]=k; rnd[i*2+k]=rr;
+    }
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('aHead',new THREE.BufferAttribute(head,1));
+  geo.setAttribute('aRnd',new THREE.BufferAttribute(rnd,1));
+  streakUniforms={ uFlow:{value:0}, uStretch:{value:0}, uBright:{value:0}, uColor:{value:new THREE.Color('#9fc8ff')} };
+  const mat=new THREE.ShaderMaterial({
+    uniforms:streakUniforms, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    vertexShader:`
+      attribute float aHead; attribute float aRnd;
+      uniform float uFlow,uStretch; varying float vA;
+      void main(){
+        vec3 p=position;
+        float z=mod(p.z+uFlow,260.)-220.;
+        float zz=z+aHead*uStretch*(.4+.6*aRnd);
+        vec3 pos=vec3(p.xy,zz);
+        vA=(.35+.65*aRnd);
+        vA*=1.-smoothstep(120.,220.,abs(zz));
+        vA*=1.-smoothstep(8.,38.,zz);
+        vA*=mix(.35,1.,aHead);
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);
+      }`,
+    fragmentShader:`
+      uniform vec3 uColor; uniform float uBright; varying float vA;
+      void main(){ gl_FragColor=vec4(uColor*vA*uBright,1.); }`
+  });
+  const lines=new THREE.LineSegments(geo,mat);
+  lines.frustumCulled=false;
+  scene.add(lines);
+}
+
+/* ---------- Proxima arrival set ---------- */
+const proxima = new THREE.Group(); proxima.visible=false; scene.add(proxima);
+let proxUniforms, coronaSprite, planetMat;
+{
+  proxUniforms={ uTime:{value:0}, uGlow:{value:1} };
+  const star=new THREE.Mesh(new THREE.SphereGeometry(26,64,48), new THREE.ShaderMaterial({
+    uniforms:proxUniforms,
+    vertexShader:`varying vec3 vN; varying vec3 vV;
+      void main(){ vN=normalize(normalMatrix*normal);
+        vec4 mv=modelViewMatrix*vec4(position,1.); vV=-mv.xyz;
+        gl_Position=projectionMatrix*mv; }`,
+    fragmentShader: GLSL_NOISE + `
+      varying vec3 vN; varying vec3 vV; uniform float uTime,uGlow;
+      void main(){
+        vec3 n=normalize(vN), v=normalize(vV);
+        float fres=clamp(dot(n,v),0.,1.);
+        vec2 q=vec2(atan(n.y,n.x)*2.2, n.z*2.6);
+        float g=fbm(q*2.4+uTime*.018);
+        float g2=fbm(q*7.5-uTime*.026);
+        vec3 col=mix(vec3(.50,.085,.03),vec3(1.,.42,.13),g);
+        col+=vec3(1.,.72,.32)*pow(g2,3.2)*.65;
+        col*= .30+.95*pow(fres,.65);
+        gl_FragColor=vec4(col*uGlow*1.35,1.);
+      }`
+  }));
+  proxima.add(star);
+  // corona sprite
+  const cv=document.createElement('canvas'); cv.width=cv.height=256;
+  const cx=cv.getContext('2d');
+  const grad=cx.createRadialGradient(128,128,10,128,128,128);
+  grad.addColorStop(0,'rgba(255,120,60,.55)'); grad.addColorStop(.35,'rgba(255,80,40,.16)');
+  grad.addColorStop(1,'rgba(255,60,40,0)');
+  cx.fillStyle=grad; cx.fillRect(0,0,256,256);
+  coronaSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),
+    blending:THREE.AdditiveBlending, depthWrite:false, transparent:true}));
+  coronaSprite.scale.set(150,150,1);
+  proxima.add(coronaSprite);
+  // Proxima b
+  planetMat=new THREE.ShaderMaterial({
+    uniforms:{ uTime:{value:0} },
+    vertexShader:`varying vec3 vN; varying vec3 vV;
+      void main(){ vN=normalize(normalMatrix*normal);
+        vec4 mv=modelViewMatrix*vec4(position,1.); vV=-mv.xyz;
+        gl_Position=projectionMatrix*mv; }`,
+    fragmentShader: GLSL_NOISE + `
+      varying vec3 vN; varying vec3 vV;
+      void main(){
+        vec3 n=normalize(vN), v=normalize(vV);
+        float fres=clamp(dot(n,v),0.,1.);
+        float rim=pow(1.-fres,2.6);
+        float terr=fbm(vec2(n.x*5.,n.y*5.)+2.2);
+        vec3 col=vec3(.045,.05,.07)*(.5+.6*terr);
+        col+=vec3(1.,.46,.22)*rim*.85;
+        gl_FragColor=vec4(col,1.);
+      }`
+  });
+  const planet=new THREE.Mesh(new THREE.SphereGeometry(5.2,48,32), planetMat);
+  planet.position.set(-42,-9,118);
+  proxima.add(planet);
+  // Alpha Cen A & B, distant pair
+  const mk=(s,x,y)=>{ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:coronaSprite.material.map,
+    color:new THREE.Color('#fff3da'), blending:THREE.AdditiveBlending, depthWrite:false, transparent:true}));
+    sp.scale.set(s,s,1); sp.position.set(x,y,-900); starGroup.add(sp); return sp; };
+  mk(26,420,210); mk(18,455,196);
+  proxima.position.set(0,2,-330);
+}
+
+/* ---------- über post pass ---------- */
+const UBER = {
+  uniforms:{ tDiffuse:{value:null}, uTime:{value:0}, uMode:{value:0}, uAmt:{value:0}, uAux:{value:0}, uAspect:{value:W()/H()} },
+  vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform float uTime,uAmt,uAux,uAspect; uniform int uMode;
+    varying vec2 vUv;
+    ` + GLSL_NOISE + `
+    vec3 scn(vec2 uv){ return texture2D(tDiffuse, uv).rgb; }
+    void main(){
+      vec2 uv=vUv;
+      vec2 p=(uv-.5)*vec2(uAspect,1.);
+      float r=length(p), ang=atan(p.y,p.x);
+      vec3 col;
+
+      if(uMode==1){               // radial pseudomotion streaks + flash
+        vec3 acc=vec3(0.); float wsum=0.;
+        for(int i=0;i<10;i++){
+          float f=float(i)/9.*uAmt*.22;
+          float w=1.-float(i)/12.;
+          acc+=scn(mix(uv,vec2(.5),f))*w; wsum+=w;
+        }
+        col=acc/wsum*(1.+uAmt*.7);
+        col+=vec3(.85,.9,1.)*uAux;
+      }
+      else if(uMode==2){          // hyperspace blue dimension
+        float swirl=fbm(vec2(ang*2.6+sin(uTime*.3), 1.35/(r+.12)-uTime*2.2));
+        float swirl2=fbm(vec2(ang*5.2-uTime*.7, 2.2/(r+.2)-uTime*3.4));
+        vec3 tun=mix(vec3(.008,.025,.12),vec3(.22,.48,1.),pow(swirl,2.2));
+        tun+=vec3(.75,.88,1.)*pow(swirl2,6.)*1.7;
+        tun*=smoothstep(0.,.42,r)+.14;
+        tun+=vec3(.45,.65,1.)*exp(-r*7.)*(0.4+0.3*sin(uTime*4.));
+        col=mix(scn(uv),tun,uAmt);
+      }
+      else if(uMode==3){          // pinch (BSG jump)
+        float k=uAmt*pow(max(0.,1.-r),1.4);
+        vec2 u2=mix(uv,vec2(.5),k);
+        col.r=scn(mix(uv,vec2(.5),k*1.12)).r;
+        col.g=scn(u2).g;
+        col.b=scn(mix(uv,vec2(.5),k*.88)).b;
+        col*=1.+uAmt*1.2*exp(-r*3.);
+        col+=vec3(1.,.8,.55)*uAux;
+      }
+      else if(uMode==4){          // foldspace crease
+        float dx=uv.x-.5;
+        float sq=1.-.988*uAmt;
+        vec2 u2=vec2(.5+dx*sq, uv.y+dx*dx*uAmt*.55);
+        col=scn(u2);
+        float seam=uAmt*exp(-abs(dx)*70.);
+        col+=vec3(1.,.85,.55)*seam*(.75+.45*sin(uv.y*40.+uTime*9.));
+        col+=vec3(1.,.95,.85)*uAux;
+      }
+      else if(uMode==5){          // improbability chaos: cycle other modes
+        float seg=mod(floor(uTime*1.45),4.);
+        if(seg<1.){ float swirl=fbm(vec2(ang*3.,1.4/(r+.12)-uTime*3.)); col=mix(scn(uv),mix(vec3(.2,.02,.12),vec3(1.,.5,.8),swirl),uAmt*.9); }
+        else if(seg<2.){ float k=uAmt*.5*pow(max(0.,1.-r),1.2)*(.5+.5*sin(uTime*7.)); col=scn(mix(uv,vec2(.5),k)); }
+        else if(seg<3.){ vec2 u2=uv; u2.x=.5+(uv.x-.5)*(1.-.8*uAmt*abs(sin(uTime*2.2))); col=scn(u2)+vec3(.4,.1,.3)*uAmt*exp(-abs(uv.x-.5)*30.); }
+        else { col=scn(uv.yx); }
+        col=hueShift(col, uTime*2.2*uAmt);
+        if(hash21(vec2(floor(uTime*9.),7.))>.82) col=1.-col; // brief inversions
+      }
+      else if(uMode==6){          // warp field edges: barrel + chroma + rim
+        float k=uAmt*.10;
+        vec2 u2=(uv-.5)*(1.+k*r*r)+.5;
+        col.r=scn(u2+p*.006*uAmt).r; col.g=scn(u2).g; col.b=scn(u2-p*.006*uAmt).b;
+        col+=vec3(.25,.5,1.)*pow(r,3.)*uAmt*.55;
+      }
+      else if(uMode==7){          // the Immaterium
+        vec2 q=p*1.6;
+        float w=fbm(q*1.8+vec2(uTime*.22,-uTime*.17));
+        float n=fbm(q*2.6-w*1.8+vec2(-uTime*.31,uTime*.23));
+        float m=fbm(q*4.4+n*2.2+vec2(uTime*.12,uTime*.4));
+        vec3 hell=mix(vec3(.03,.002,.025),vec3(.50,.025,.09),pow(n,1.7));
+        hell=mix(hell,vec3(.36,.05,.48),pow(m,2.6));
+        hell+=vec3(1.,.22,.06)*pow(w*n,3.)*2.3;
+        float eye1=exp(-length(p-vec2(sin(uTime*.23)*.55, cos(uTime*.17)*.3))*6.);
+        float eye2=exp(-length(p+vec2(cos(uTime*.19)*.6, sin(uTime*.29)*.34))*7.);
+        hell*=1.-.82*(eye1+eye2);
+        col=mix(scn(uv)*(1.-uAmt*.85),hell,uAmt);
+        col+=vec3(1.,.9,.8)*uAux;  // gellar flicker
+      }
+      else if(uMode==8){          // gate transit rush
+        float rings=sin(34.*r-uTime*26.)*.5+.5;
+        float rush=fbm(vec2(ang*4., 2.4/(r+.18)-uTime*7.));
+        vec3 tun=mix(vec3(.02,.06,.10),vec3(.55,.85,.95),pow(rush,1.7));
+        tun+=vec3(.7,.95,1.)*pow(rings,6.)*smoothstep(.05,.5,r)*.8;
+        tun*=smoothstep(0.,.3,r)+.25;
+        col=mix(scn(uv),tun,uAmt);
+      }
+      else if(uMode==9){          // fade to black(0)/white(1) via uAux
+        col=mix(scn(uv), vec3(uAux), uAmt);
+      }
+      else { col=scn(uv); }
+
+      // global grade: grain + gentle tone
+      float gr=hash21(uv*vec2(1920.,1080.)+fract(uTime)*43.7);
+      col+=(gr-.5)*.028;
+      gl_FragColor=vec4(col,1.);
+    }`
+};
+
+composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene,camera));
+bloom = new UnrealBloomPass(new THREE.Vector2(W(),H()), .85, .55, .78);
+composer.addPass(bloom);
+uber = new ShaderPass(UBER);
+composer.addPass(uber);
+composer.addPass(new OutputPass());
+
+const POST = uber.uniforms;
+function postSet(mode,amt,aux){ POST.uMode.value=mode; if(amt!==undefined)POST.uAmt.value=amt; if(aux!==undefined)POST.uAux.value=aux; }
+
+/* ============================================================
+   AUDIO — small procedural synth
+============================================================ */
+const AUDIO = (()=>{
+  let ctx=null, master=null;
+  let muted = localStorage.getItem('sl_mute')==='1';
+  const live=new Set();
+  function unlock(){
+    if(!ctx){
+      ctx=new (window.AudioContext||window.webkitAudioContext)();
+      master=ctx.createGain(); master.gain.value=muted?0:0.82; master.connect(ctx.destination);
+    }
+    if(ctx.state==='suspended') ctx.resume();
+  }
+  function setMuted(m){ muted=m; localStorage.setItem('sl_mute',m?'1':'0');
+    if(master) master.gain.linearRampToValueAtTime(m?0:.82,(ctx?.currentTime||0)+.15); }
+  const now=()=>ctx?ctx.currentTime:0;
+  function env(g,t0,a,h,r,peak=1){ g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(peak,t0+a);
+    g.gain.setValueAtTime(peak,t0+a+h); g.gain.exponentialRampToValueAtTime(.0008,t0+a+h+r); }
+  function tone({f=220,f1=null,type='sine',a=.01,h=.05,r=.3,vol=.3,detune=0}){
+    if(!ctx||muted)return;
+    const o=ctx.createOscillator(),g=ctx.createGain(); o.type=type; o.frequency.setValueAtTime(f,now());
+    if(f1!==null)o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),now()+a+h+r);
+    o.detune.value=detune; env(g,now(),a,h,r,vol);
+    o.connect(g).connect(master); o.start(); o.stop(now()+a+h+r+.05);
+  }
+  let noiseBuf=null;
+  function noise({a=.01,h=.05,r=.4,vol=.3,fc=1200,fc1=null,q=1,type='lowpass'}){
+    if(!ctx||muted)return;
+    if(!noiseBuf){ noiseBuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
+      const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1; }
+    const s=ctx.createBufferSource(); s.buffer=noiseBuf; s.loop=true;
+    const f=ctx.createBiquadFilter(); f.type=type; f.frequency.setValueAtTime(fc,now()); f.Q.value=q;
+    if(fc1!==null)f.frequency.exponentialRampToValueAtTime(Math.max(20,fc1),now()+a+h+r);
+    const g=ctx.createGain(); env(g,now(),a,h,r,vol);
+    s.connect(f).connect(g).connect(master); s.start(); s.stop(now()+a+h+r+.1);
+  }
+  // sustained drone: returns handle {set(params), stop()}
+  function drone({f=55,type='sawtooth',fc=320,vol=.16,detune=7}){
+    if(!ctx) return {set(){},stop(){},setVol(){}};
+    const o1=ctx.createOscillator(),o2=ctx.createOscillator(),sub=ctx.createOscillator();
+    const flt=ctx.createBiquadFilter(); flt.type='lowpass'; flt.frequency.value=fc; flt.Q.value=.7;
+    const g=ctx.createGain(); g.gain.value=0;
+    o1.type=o2.type=type; sub.type='sine';
+    o1.frequency.value=f; o2.frequency.value=f; o2.detune.value=detune; sub.frequency.value=f/2;
+    o1.connect(flt); o2.connect(flt); sub.connect(flt); flt.connect(g); g.connect(master);
+    o1.start();o2.start();sub.start();
+    g.gain.linearRampToValueAtTime(muted?0:vol, now()+1.2);
+    const h={
+      set({f:nf,fc:nfc}){ if(nf){o1.frequency.linearRampToValueAtTime(nf,now()+.25);
+          o2.frequency.linearRampToValueAtTime(nf,now()+.25); sub.frequency.linearRampToValueAtTime(nf/2,now()+.25);}
+        if(nfc)flt.frequency.linearRampToValueAtTime(nfc,now()+.25); },
+      setVol(v){ g.gain.linearRampToValueAtTime(v,now()+.4); },
+      stop(t=0.8){ g.gain.linearRampToValueAtTime(0,now()+t);
+        setTimeout(()=>{try{o1.stop();o2.stop();sub.stop();}catch(e){}},t*1000+200); live.delete(h); }
+    };
+    live.add(h); return h;
+  }
+  function stopAll(){ [...live].forEach(h=>h.stop(.4)); }
+  return { unlock, setMuted, get muted(){return muted;}, tone, noise, drone, stopAll, get ctx(){return ctx;} };
+})();
+
+/* ============================================================
+   HUD
+============================================================ */
+const HUD = (()=>{
+  const gaugesEl=$('#gauges'), clocksEl=$('#clocks'), capEl=$('#caption'),
+        statusEl=$('#status'), engageBtn=$('#engage'), routeEl=$('#route');
+  let gaugeRefs=[];
+  function setAccent(hex){ document.documentElement.style.setProperty('--accent',hex); }
+  function gauges(defs){ // defs: [{label, value(), fill()|null, alert()}]
+    gaugesEl.innerHTML=''; gaugeRefs=[];
+    defs.forEach(d=>{
+      if(d.custom){ gaugesEl.appendChild(d.custom); gaugeRefs.push({d,el:null,fillEl:null,valEl:null}); return; }
+      const g=document.createElement('div'); g.className='gauge';
+      g.innerHTML=`<div class="glab"><span>${d.label}</span><span class="gval"></span></div>`+
+        (d.fill?`<div class="gtrack"><div class="gfill"></div></div>`:'');
+      gaugesEl.appendChild(g);
+      gaugeRefs.push({d,el:g,valEl:g.querySelector('.gval'),fillEl:g.querySelector('.gfill')});
+    });
+  }
+  function tickGauges(){
+    for(const r of gaugeRefs){
+      if(!r.el)continue;
+      const v=r.d.value?r.d.value():'';
+      if(r.valEl.textContent!==v)r.valEl.textContent=v;
+      if(r.fillEl)r.fillEl.style.width=clamp((r.d.fill?.()||0)*100,0,100)+'%';
+      r.el.classList.toggle('alert',!!r.d.alert?.());
+    }
+  }
+  function clocks({ship,earth,vel,dist,comp,shipNote}){
+    clocksEl.innerHTML=
+      `<div><span class="lab">SHIP</span><span class="v">${ship}</span>${shipNote?` <span class="sub">${shipNote}</span>`:''}</div>`+
+      `<div><span class="lab">EARTH</span><span class="v">${earth}</span></div>`+
+      `<div><span class="lab">VEL</span><span class="v">${vel}</span></div>`+
+      `<div><span class="lab">DIST</span><span class="v">${dist}</span>　<span class="sub">SIM ${comp}</span></div>`;
+  }
+  function clearClocks(){ clocksEl.innerHTML=''; }
+  let capTimer=null;
+  function caption(text,dur=5){
+    capEl.textContent=text; capEl.classList.add('show');
+    clearTimeout(capTimer); if(dur)capTimer=setTimeout(()=>capEl.classList.remove('show'),dur*1000);
+  }
+  function captionOff(){ clearTimeout(capTimer); capEl.classList.remove('show'); }
+  function engage(label,enabled){ engageBtn.textContent=label; engageBtn.disabled=!enabled; }
+  function status(t){ statusEl.textContent=t||''; }
+  function route(t){ routeEl.textContent=t; }
+  return { setAccent, gauges, tickGauges, clocks, clearClocks, caption, captionOff, engage, status, route,
+           engageBtn };
+})();
+
+/* ============================================================
+   SIM STATE + VIEWS
+============================================================ */
+const sim = {
+  view:'index', ex:null, seq:null, running:false,
+  t:0,                      // wall seconds since engage
+  selIdx:0,
+};
+const fader=$('#fader');
+function fade(toBlack, fast=false, white=false){
+  fader.classList.toggle('fast',fast);
+  fader.classList.toggle('white',white);
+  fader.style.opacity=toBlack?1:0;
+}
+
+function setView(v){
+  sim.view=v; document.body.dataset.view=v;
+  $('#compare').classList.toggle('show',v==='compare');
+}
+
+function showSummary(rows,title='ARRIVAL — PROXIMA CENTAURI b'){
+  $('#sumtitle').textContent=title;
+  $('#sumrows').innerHTML=rows.map(r=>
+    `<div><span class="k">${r[0]}</span><span class="v ${r[2]||''}">${r[1]}</span></div>`).join('');
+  $('#summary').classList.add('show');
+}
+function hideSummary(){ $('#summary').classList.remove('show'); }
+
+/* sequence context handed to each drive */
+const ctx = {
+  THREE, scene, camera, stars:starUniforms, streaks:streakUniforms, milky:milkyMat,
+  prox:proxUniforms, proxima, post:POST, postSet, bloom, audio:AUDIO, hud:HUD, fade,
+  caption:HUD.caption,
+  arrive(){ proxima.visible=true; },
+  reset(){ proxima.visible=false; },
+  finish(rows,title){ sim.running=false; HUD.engage('RUN COMPLETE',false); HUD.status('');
+    showSummary(rows,title); },
+};
+
+/* ============================================================
+   SEQUENCES
+   Each: { enter(), engage(), tick(dt), exit() }
+   Installed into SEQ_IMPL by id; missing ids fall back to a
+   generic implementation so the index is always fully flyable.
+============================================================ */
+const SEQ_IMPL = {};
+
+/* ---------- shared bits ---------- */
+function baseClocks({shipYr, earthYr, vC, distLy, comp, shipNote}){
+  HUD.clocks({
+    ship: shipYr==null?'—':(typeof shipYr==='string'?shipYr:'T+ '+fmtDur(shipYr)),
+    earth:'T+ '+fmtDur(earthYr),
+    vel:  typeof vC==='string'?vC:fmtC(vC),
+    dist: distLy.toFixed(3)+' / '+D_LY+' ly',
+    comp: comp, shipNote
+  });
+}
+function camDrift(t,amp=1){
+  camera.rotation.x=Math.sin(t*.11)*.012*amp;
+  camera.rotation.y=Math.cos(t*.07)*.016*amp;
+  camera.rotation.z=Math.sin(t*.05)*.006*amp;
+}
+function lookAtProxima(){ // glide camera toward arrival framing
+  camera.rotation.set(0,0,0);
+}
+
+/* ---------- FTL-00 PHOTON ---------- */
+SEQ_IMPL.photon = ()=>{
+  const WALL=38, comp=(D_LY*YR_S)/WALL;
+  let beacon=null, milestones, done;
+  return {
+    enter(){
+      HUD.gauges([
+        {label:'PROPULSION',value:()=>'NONE — YOU ARE THE WAVE'},
+        {label:'FRAME',value:()=>'NULL GEODESIC'},
+      ]);
+      HUD.engage('ENGAGE — RIDE THE BEAM',true);
+      HUD.status('CONTROL RUN — NO PROPULSION, NO AUDIO');
+      streakUniforms.uBright.value=.5; streakUniforms.uStretch.value=1.2;
+      // beacon: Proxima as a growing point dead ahead
+      const cv=document.createElement('canvas');cv.width=cv.height=64;
+      const c2=cv.getContext('2d');const g=c2.createRadialGradient(32,32,2,32,32,32);
+      g.addColorStop(0,'rgba(255,140,90,1)');g.addColorStop(.4,'rgba(255,90,50,.35)');g.addColorStop(1,'rgba(255,80,40,0)');
+      c2.fillStyle=g;c2.fillRect(0,0,64,64);
+      beacon=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),
+        blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));
+      beacon.position.set(0,0,-880); beacon.scale.set(4,4,1); scene.add(beacon);
+      milestones=[
+        [.0007,'passing the distance of Voyager 1 — 23 light-hours out, 23 hours in'],
+        [.07,'inner Oort cloud — Sol\'s last outpost · year 0.30'],
+        [.5,'halfway — 2.12 ly · year 2.12 · a reply sent home now arrives in 2.12 more years'],
+        [.93,'Proxima Centauri resolving — year 3.95'],
+      ]; done=new Set();
+    },
+    engage(){ sim.running=true; HUD.engage('EN ROUTE',false); HUD.status(''); },
+    tick(dt){
+      camDrift(sim.t,.7);
+      if(!sim.running){ baseClocks({shipYr:'0 — NULL PATH',earthYr:0,vC:1,distLy:0,comp:fmtX(comp)}); return; }
+      const f=clamp(sim.t/WALL,0,1);
+      streakUniforms.uFlow.value+=dt*9;
+      streakUniforms.uBright.value=.5;
+      beacon.scale.setScalar(4+f*f*60);
+      baseClocks({shipYr:'0 — NULL PATH',earthYr:f*D_LY,vC:1,distLy:f*D_LY,comp:fmtX(comp),
+        shipNote:'(photons do not age)'});
+      for(const [at,txt] of milestones) if(f>=at&&!done.has(at)){ done.add(at); HUD.caption(txt,6); }
+      if(f>=1){
+        sim.running=false; ctx.arrive(); beacon.visible=false;
+        streakUniforms.uBright.value=0;
+        ctx.finish([
+          ['EARTH ELAPSED','4.25 yr'],
+          ['SHIP ELAPSED','0 — null path','ok'],
+          ['EFFECTIVE SPEED','1 c (the speed limit)'],
+          ['VS LIGHT','this IS light'],
+          ['NOTE','every other exhibit is an attempt to beat this run'],
+        ]);
+      }
+    },
+    exit(){ if(beacon){scene.remove(beacon);} streakUniforms.uBright.value=0; streakUniforms.uStretch.value=0; }
+  };
+};
+
+/* ---------- FTL-01 WARP DRIVE ---------- */
+const WARP_ANCH=[[9,1516],[9.6,1909],[9.975,3053],[9.99,7912]];
+function warpSpeed(w){
+  if(w<=9) return Math.pow(w,10/3);
+  // log-linear interpolation through published anchors, x = -log10(10-w)
+  const x=-Math.log10(10-w);
+  for(let i=0;i<WARP_ANCH.length-1;i++){
+    const [w0,v0]=WARP_ANCH[i],[w1,v1]=WARP_ANCH[i+1];
+    const x0=-Math.log10(10-w0),x1=-Math.log10(10-w1);
+    if(x<=x1||i===WARP_ANCH.length-2){
+      const t=clamp((x-x0)/(x1-x0),0,3);
+      return Math.exp(lerp(Math.log(v0),Math.log(v1),t));
+    }
+  }
+  return 7912;
+}
+SEQ_IMPL.warp = ()=>{
+  let w=9.975, dist=0, comp=1, hum=null, slider;
+  const recompute=()=>{ // aim remaining trip at ~22 wall seconds
+    const remain=Math.max(D_LY-dist,1e-6), v=warpSpeed(w);
+    comp=(remain/v*YR_S)/22;
+  };
+  return {
+    enter(){
+      const wrap=document.createElement('div'); wrap.className='gauge throttle';
+      wrap.innerHTML=`<div class="glab"><span>WARP FACTOR</span><span class="gval" id="wfval">9.975</span></div>
+        <input type="range" id="wf" min="1" max="9.99" step="0.005" value="9.975">`;
+      slider=wrap.querySelector('#wf');
+      slider.addEventListener('input',()=>{ w=parseFloat(slider.value);
+        wrap.querySelector('#wfval').textContent=w.toFixed(w>9?3:2); recompute();
+        if(hum)hum.set({f:42+w*6,fc:240+w*60});
+      });
+      HUD.gauges([
+        {custom:wrap},
+        {label:'VELOCITY',value:()=>fmtC(warpSpeed(w))},
+        {label:'ETA AT CURRENT FACTOR',value:()=>fmtDur(Math.max(D_LY-dist,0)/warpSpeed(w))},
+        {label:'FIELD SYMMETRY',value:()=>sim.running?(99.2+Math.sin(sim.t*3)*.5).toFixed(1)+' %':'STANDBY',
+         fill:()=>sim.running?.97:0},
+      ]);
+      HUD.engage('ENGAGE',true); HUD.status('NACELLES CHARGED — THROTTLE IS LIVE IN TRANSIT');
+      streakUniforms.uColor.value.set('#9fc8ff');
+    },
+    engage(){
+      sim.running=true; dist=0; recompute();
+      HUD.engage('AT WARP',false); HUD.status('');
+      hum=AUDIO.drone({f:42+w*6,fc:240+w*60,vol:.15});
+      AUDIO.noise({a:.4,h:.4,r:1.6,vol:.18,fc:600,fc1:120});
+      postSet(6,0,0);
+    },
+    tick(dt){
+      camDrift(sim.t,1);
+      const v=warpSpeed(w);
+      if(sim.running){
+        dist=Math.min(D_LY, dist + v*(dt*comp)/YR_S);
+        const sf=clamp(Math.log10(v)/4,0.1,1);
+        streakUniforms.uBright.value=lerp(streakUniforms.uBright.value,.9,dt*2);
+        streakUniforms.uStretch.value=lerp(streakUniforms.uStretch.value,4+sf*90,dt*1.5);
+        streakUniforms.uFlow.value+=dt*(30+sf*240);
+        POST.uAmt.value=lerp(POST.uAmt.value,.5+sf*.5,dt*2);
+        const earthYr=dist/v;
+        baseClocks({shipYr:earthYr,earthYr,vC:v,distLy:dist,comp:fmtX(comp),
+          shipNote:'(canon: no dilation at warp)'});
+        if(dist>=D_LY){
+          sim.running=false; hum?.stop(); postSet(0,0,0);
+          streakUniforms.uBright.value=0; ctx.arrive();
+          AUDIO.tone({f:880,f1:440,type:'sine',a:.02,h:.1,r:.9,vol:.12});
+          const t=D_LY/v;
+          ctx.finish([
+            ['WARP FACTOR (FINAL)',w.toFixed(3)],
+            ['EARTH ELAPSED',fmtDur(t)],
+            ['SHIP ELAPSED',fmtDur(t)+' — no dilation at warp'],
+            ['EFFECTIVE SPEED',fmtC(v)],
+            ['VS LIGHT (4.25 yr)','arrived '+fmtDur(D_LY- t<0?0:D_LY*1- t)+' sooner','ok'],
+          ]);
+        }
+      } else {
+        baseClocks({shipYr:0,earthYr:0,vC:v,distLy:dist,comp:'—'});
+      }
+    },
+    exit(){ hum?.stop(); postSet(0,0,0); streakUniforms.uBright.value=0; streakUniforms.uStretch.value=0; }
+  };
+};
+
+/* ---------- FTL-02 HYPERDRIVE ---------- */
+SEQ_IMPL.hyper = ()=>{
+  const C=4.5e6, EARTH_T=D_LY/C;            // ≈ 30 s
+  const T_CHECK=1.6, T_PSEUDO=1.1, T_TUNNEL=11.5, T_EXIT=.8;
+  let phase='ready', t0=0, flow=0;
+  return {
+    enter(){
+      HUD.gauges([
+        {label:'HYPERMATTER FLOW',value:()=>phase==='tunnel'?(94+Math.sin(sim.t*5)*3).toFixed(0)+' %':'IDLE',
+         fill:()=>phase==='tunnel'?.95:0},
+        {label:'LANE DEVIATION',value:()=>phase==='tunnel'?(Math.abs(Math.sin(sim.t*1.7))*.8).toFixed(2)+' ‰':'—'},
+        {label:'MASS SHADOWS',value:()=>phase==='check'?'SCANNING…':phase==='ready'?'UNVERIFIED':'CLEAR'},
+      ]);
+      HUD.engage('PUNCH IT',true); HUD.status('NAVICOMPUTER READY');
+    },
+    engage(){
+      sim.running=true; phase='check'; t0=sim.t;
+      HUD.engage('—',false); HUD.status('COURSE CHECK — MASS SHADOWS');
+      AUDIO.tone({f:160,f1:520,type:'square',a:.05,h:.6,r:.7,vol:.05});
+    },
+    tick(dt){
+      camDrift(sim.t,phase==='tunnel'?1.8:1);
+      const tp=sim.t-t0;
+      if(phase==='check'&&tp>T_CHECK){
+        phase='pseudo'; t0=sim.t; HUD.status('');
+        streakUniforms.uBright.value=1;
+        AUDIO.noise({a:.15,h:.2,r:1.2,vol:.3,fc:400,fc1:5200,type:'bandpass',q:1.4});
+      }
+      else if(phase==='pseudo'){
+        const f=clamp(tp/T_PSEUDO,0,1);
+        streakUniforms.uStretch.value=f*f*210;
+        streakUniforms.uFlow.value+=dt*(40+f*400);
+        postSet(1,f*.9, f>.8?(f-.8)*5:0);
+        if(f>=1){ phase='tunnel'; t0=sim.t;
+          starUniforms.uBright.value=0; streakUniforms.uBright.value=0; milkyMat.uniforms.uDim.value=.1;
+          postSet(2,0,0);
+          AUDIO.tone({f:90,f1:38,type:'sine',a:.01,h:.2,r:1.4,vol:.3});
+        }
+      }
+      else if(phase==='tunnel'){
+        const f=clamp(tp/T_TUNNEL,0,1);
+        POST.uAmt.value=Math.min(1,POST.uAmt.value+dt*1.5);
+        camera.rotation.z+=Math.sin(sim.t*.8)*.0006;
+        const earthYr=f*EARTH_T;
+        baseClocks({shipYr:earthYr,earthYr,vC:C,distLy:f*D_LY,comp:fmtX((EARTH_T*YR_S)/T_TUNNEL)});
+        if(f>=1){ phase='exit'; t0=sim.t; postSet(1,.8,1);
+          AUDIO.noise({a:.02,h:.1,r:1.1,vol:.28,fc:5000,fc1:300});
+        }
+      }
+      else if(phase==='exit'){
+        const f=clamp(tp/T_EXIT,0,1);
+        postSet(1,(1-f)*.8,(1-f));
+        starUniforms.uBright.value=f; milkyMat.uniforms.uDim.value=f;
+        if(f>=1){
+          phase='done'; sim.running=false; postSet(0,0,0); ctx.arrive();
+          ctx.finish([
+            ['EARTH ELAPSED','≈ 30 s'],
+            ['SHIP ELAPSED','≈ 30 s'],
+            ['EFFECTIVE SPEED','≈ 4.5×10⁶ c (derived, not stated)'],
+            ['VS LIGHT (4.25 yr)','arrived 4.25 yr sooner','ok'],
+            ['NAVICOMPUTER','0 mass shadows en route'],
+          ]);
+        }
+      }
+      else if(phase==='ready'){
+        baseClocks({shipYr:0,earthYr:0,vC:C,distLy:0,comp:'—'});
+      }
+    },
+    exit(){ postSet(0,0,0); starUniforms.uBright.value=1; milkyMat.uniforms.uDim.value=1;
+      streakUniforms.uBright.value=0; streakUniforms.uStretch.value=0; }
+  };
+};
+
+/* ==== ADDITIONAL SEQUENCES INSTALLED BELOW (build passes 2-3) ==== */
+
+/* ---------- FTL-03 JUMP DRIVE (BSG) ---------- */
+SEQ_IMPL.jump = ()=>{
+  const SPOOL=6.5;
+  let phase='ready', t0=0, spool=0, sol='', solLock=false, spoolHum=null;
+  const hexline=()=>Array.from({length:4},()=>
+    Math.floor(Math.random()*65536).toString(16).padStart(4,'0').toUpperCase()).join(' ');
+  return {
+    enter(){
+      HUD.gauges([
+        {label:'FTL SPOOL',value:()=>phase==='ready'?'IDLE':Math.round(spool*100)+' %',fill:()=>spool,
+         alert:()=>false},
+        {label:'JUMP SOLUTION',value:()=>solLock?'LOCKED':phase==='spool'?sol:'—'},
+        {label:'RED LINE MARGIN',value:()=>'ROUTE AT 96 % OF RED LINE',fill:()=>.96,alert:()=>true},
+      ]);
+      HUD.engage('SPOOL FTL — JUMP',true);
+      HUD.status('JUMP PREP — COORDINATES FROM ASTRONAVIGATION');
+    },
+    engage(){
+      sim.running=true; phase='spool'; t0=sim.t; spool=0; solLock=false;
+      HUD.engage('SPOOLING',false); HUD.status('SPOOLING FTL DRIVE');
+      spoolHum=AUDIO.drone({f:64,type:'sawtooth',fc:220,vol:.13});
+    },
+    tick(dt){
+      camDrift(sim.t,phase==='spool'?1.3:1);
+      const tp=sim.t-t0;
+      if(phase==='spool'){
+        spool=clamp(tp/SPOOL,0,1);
+        sol=hexline();
+        spoolHum?.set({f:64+spool*340,fc:220+spool*1400});
+        if(spool>.7&&!solLock){ solLock=true; HUD.status('JUMP SOLUTION LOCKED');
+          AUDIO.tone({f:1240,type:'sine',a:.005,h:.04,r:.25,vol:.1}); }
+        if(spool>=1){
+          phase='count'; t0=sim.t; HUD.status('JUMP IN 3');
+          AUDIO.tone({f:520,type:'square',a:.005,h:.05,r:.2,vol:.07});
+        }
+        baseClocks({shipYr:0,earthYr:0,vC:'—',distLy:0,comp:'×1 (real time)'});
+      }
+      else if(phase==='count'){
+        const n=3-Math.floor(tp);
+        if(n>0)HUD.status('JUMP IN '+n);
+        if(tp>=3){
+          phase='pinch'; t0=sim.t; spoolHum?.stop(.1);
+          postSet(3,0,0);
+          AUDIO.tone({f:46,type:'square',a:.004,h:.09,r:.4,vol:.4});
+          AUDIO.noise({a:.004,h:.05,r:.5,vol:.3,fc:3000,fc1:200});
+        }
+      }
+      else if(phase==='pinch'){
+        const f=clamp(tp/.42,0,1);
+        postSet(3,f,f>.85?(f-.85)*6:0);
+        if(f>=1){
+          phase='release'; t0=sim.t;
+          // relocation: new sky orientation + Proxima ahead
+          starGroup.rotation.set(Math.random()*.5-.25, Math.random()*6.28, Math.random()*.3-.15);
+          ctx.arrive();
+          HUD.status('JUMP COMPLETE');
+        }
+      }
+      else if(phase==='release'){
+        const f=clamp(tp/.5,0,1);
+        postSet(3,(1-f),0);
+        if(f>=1){
+          phase='done'; sim.running=false; postSet(0,0,0);
+          baseClocks({shipYr:0,earthYr:0,vC:'∞ (relocation)',distLy:D_LY,comp:'×1 (real time)'});
+          ctx.finish([
+            ['SPOOL + SOLUTION',SPOOL.toFixed(1)+' s + 3 s count'],
+            ['TRANSIT','Δt = 0','ok'],
+            ['SHIP ELAPSED','0'],
+            ['VS LIGHT (4.25 yr)','arrived 4.25 yr sooner','ok'],
+            ['NEXT JUMP AVAILABLE','T+33:00 — combat cadence, "33"'],
+          ]);
+        }
+      }
+      else baseClocks({shipYr:0,earthYr:0,vC:'—',distLy:phase==='done'?D_LY:0,comp:'×1 (real time)'});
+    },
+    exit(){ spoolHum?.stop(.2); postSet(0,0,0); starGroup.rotation.set(0,0,0); }
+  };
+};
+
+/* ---------- FTL-04 FOLDSPACE (Dune) ---------- */
+SEQ_IMPL.fold = ()=>{
+  const SCAN=5.2, FOLD=2.6;
+  let phase='ready', t0=0, paths=0, safe=0, drone=null, swapped=false;
+  return {
+    enter(){
+      HUD.gauges([
+        {label:'HOLTZMAN FIELD',value:()=>phase==='ready'?'CHARGED':'ENGAGED',fill:()=>phase==='ready'?.2:1},
+        {label:'FOLDS SCANNED',value:()=>fmtInt(paths)+' / 16,384',fill:()=>paths/16384},
+        {label:'SAFE FOLDS',value:()=>phase==='ready'?'—':String(safe),alert:()=>phase!=='ready'&&safe===0},
+        {label:'NAVIGATOR',value:()=>phase==='scan'?'IN TRANCE':phase==='ready'?'SPICE SATURATED':'COMMITTED'},
+      ]);
+      HUD.engage('FOLD SPACE',true);
+      HUD.status('NAVIGATOR ABOARD — PRESCIENT SURVEY REQUIRED BEFORE FOLD');
+    },
+    engage(){
+      sim.running=true; phase='scan'; t0=sim.t; paths=0; safe=0; swapped=false;
+      HUD.engage('SURVEYING',false); HUD.status('NAVIGATOR SURVEYING CANDIDATE FOLDS');
+      drone=AUDIO.drone({f:38,type:'sine',fc:160,vol:.16});
+      AUDIO.tone({f:1860,f1:2300,type:'sine',a:1.2,h:1.5,r:2,vol:.04});
+    },
+    tick(dt){
+      camDrift(sim.t,phase==='scan'?.6:.2);
+      const tp=sim.t-t0;
+      if(phase==='scan'){
+        const f=clamp(tp/SCAN,0,1);
+        paths=Math.floor(16384*Math.pow(f,1.6));
+        if(f>.55&&safe===0){ safe=3; HUD.caption('16,384 folds considered — 3 do not end inside a star',4); }
+        if(f>=1){
+          phase='fold'; t0=sim.t; paths=16384;
+          HUD.status('FOLDING');
+          AUDIO.tone({f:120,f1:24,type:'sine',a:.05,h:1.2,r:1.4,vol:.3});
+          AUDIO.tone({f:3200,f1:4200,type:'sine',a:.4,h:.6,r:1.2,vol:.05});
+          postSet(4,0,0);
+        }
+        baseClocks({shipYr:0,earthYr:0,vC:'—',distLy:0,comp:'×1 (real time)'});
+      }
+      else if(phase==='fold'){
+        const f=clamp(tp/FOLD,0,1);
+        const amt=Math.sin(f*Math.PI);           // fold in, then out
+        postSet(4,amt, f>.42&&f<.58 ? (1-Math.abs(f-.5)*12)* .9 : 0);
+        if(f>=.5&&!swapped){ swapped=true;        // crossing the crease
+          starGroup.rotation.set(.12,3.6,.05); ctx.arrive();
+        }
+        if(f>=1){
+          phase='done'; sim.running=false; postSet(0,0,0); drone?.stop();
+          HUD.status('FOLD COMPLETE — NAVIGATOR RESTING');
+          ctx.finish([
+            ['SURVEY','16,384 folds considered'],
+            ['SAFE','3 — one taken','ok'],
+            ['TRANSIT','Δt = 0','ok'],
+            ['DISTANCE TRAVERSED','4.2465 ly · distance traveled: 0'],
+            ['VS LIGHT (4.25 yr)','arrived 4.25 yr sooner','ok'],
+          ]);
+        }
+      }
+      else baseClocks({shipYr:0,earthYr:0,vC:'—',distLy:phase==='done'?D_LY:0,comp:'×1 (real time)'});
+    },
+    exit(){ drone?.stop(.2); postSet(0,0,0); starGroup.rotation.set(0,0,0); }
+  };
+};
+
+/* ---------- FTL-05 INFINITE IMPROBABILITY DRIVE ---------- */
+SEQ_IMPL.improb = ()=>{
+  const RAMP=2.4, CHAOS=9.5, SETTLE=1.2;
+  let phase='ready', t0=0, expo=0, manifest='—', lastSwap=0, plinkT=0;
+  const ITEMS=['1 sperm whale (introspective)','1 bowl of petunias (resigned)',
+    '∞ monkeys (with a script to discuss)','2 white mice (running things)','1 nice hot cup of tea (source)'];
+  return {
+    enter(){
+      HUD.gauges([
+        {label:'IMPROBABILITY',value:()=>phase==='ready'?'1 : 1':'2^'+fmtInt(expo)+' : 1 AGAINST'},
+        {label:'NORMALITY',value:()=>phase==='chaos'?'0 %':phase==='ready'?'100 %':Math.round(
+          phase==='ramp'?100*(1-(sim.t-t0)/RAMP):100*((sim.t-t0)/SETTLE))+' %',
+         fill:()=>phase==='chaos'?0:phase==='ready'?1:phase==='ramp'?1-(sim.t-t0)/RAMP:(sim.t-t0)/SETTLE},
+        {label:'MANIFEST',value:()=>manifest},
+      ]);
+      HUD.engage('ENGAGE — AGAINST ADVICE',true);
+      HUD.status('BROWNIAN MOTION PRODUCER: HOT AND STRONG');
+    },
+    engage(){
+      sim.running=true; phase='ramp'; t0=sim.t; expo=0;
+      HUD.engage('IMPROBABLE',false); HUD.status('');
+    },
+    tick(dt){
+      const tp=sim.t-t0;
+      if(phase==='ramp'){
+        const f=clamp(tp/RAMP,0,1);
+        expo=Math.floor(276709*Math.pow(f,3));
+        plinkT-=dt; if(plinkT<=0){ plinkT=.22-f*.16;
+          AUDIO.tone({f:300+Math.random()*2600,type:'sine',a:.004,h:.02,r:.2,vol:.05}); }
+        postSet(5,f*.55,0);
+        if(f>=1){ phase='chaos'; t0=sim.t; expo=276709; postSet(5,.92,0);
+          HUD.caption('passing through every conceivable point in every conceivable universe',5); }
+        baseClocks({shipYr:0,earthYr:0,vC:'—',distLy:0,comp:'—'});
+      }
+      else if(phase==='chaos'){
+        camDrift(sim.t*3,3);
+        const f=clamp(tp/CHAOS,0,1);
+        if(sim.t-lastSwap>1.6){ lastSwap=sim.t;
+          manifest=ITEMS[Math.floor(Math.random()*ITEMS.length)];
+          AUDIO.tone({f:120+Math.random()*3000,f1:120+Math.random()*3000,
+            type:['sine','square','triangle'][Math.floor(Math.random()*3)],a:.01,h:.1,r:.4,vol:.06});
+        }
+        baseClocks({shipYr:'INDETERMINATE',earthYr:f*D_LY*Math.abs(Math.sin(sim.t*2.7)),vC:'ALL OF THEM',
+          distLy:D_LY*Math.abs(Math.sin(sim.t*1.9)),comp:'N/A'});
+        if(f>=1){ phase='settle'; t0=sim.t; postSet(9,0,1);
+          starGroup.rotation.set(.05,2.2,.02); ctx.arrive();
+          AUDIO.noise({a:.01,h:.08,r:.9,vol:.2,fc:6000,fc1:400});
+        }
+      }
+      else if(phase==='settle'){
+        const f=clamp(tp/SETTLE,0,1);
+        postSet(9,(1-f)*.9,1);
+        manifest='—';
+        if(f>=1){
+          phase='done'; sim.running=false; postSet(0,0,0);
+          HUD.status('NORMALITY RESTORED — ALL SYSTEMS NOMINAL');
+          baseClocks({shipYr:0,earthYr:0,vC:'—',distLy:D_LY,comp:'—'});
+          ctx.finish([
+            ['IMPROBABILITY PEAK','2^276,709 : 1 against'],
+            ['EARTH ELAPSED','retroactively ≈ 0','ok'],
+            ['SHIP ELAPSED','recovered'],
+            ['MANIFESTED EN ROUTE','1 whale · 1 bowl of petunias'],
+            ['VS LIGHT (4.25 yr)','arrived 4.25 yr sooner','ok'],
+          ]);
+        }
+      }
+      else baseClocks({shipYr:0,earthYr:0,vC:'—',distLy:phase==='done'?D_LY:0,comp:'—'});
+    },
+    exit(){ postSet(0,0,0); starGroup.rotation.set(0,0,0); }
+  };
+};
+
+/* ---------- FTL-06 THE IMMATERIUM ---------- */
+SEQ_IMPL.immaterium = ()=>{
+  const IN=1.6, WARPT=13, OUT=1.2;
+  let phase='ready', t0=0, geller=100, gellerMin=100, rolledDays=0, drone=null, bearing=0, flick=0;
+  function rollTransit(){
+    // lognormal: median 21 d, sigma 1.1; 2% retrocausal
+    if(Math.random()<.02) return -(1+Math.random()*9);
+    let u=0; for(let i=0;i<12;i++)u+=Math.random(); u-=6;   // ~N(0,1)
+    return 21*Math.exp(1.1*u);
+  }
+  return {
+    enter(){
+      HUD.gauges([
+        {label:'GELLER FIELD INTEGRITY',value:()=>geller.toFixed(0)+' %',fill:()=>geller/100,
+         alert:()=>geller<75},
+        {label:'ASTRONOMICAN BEARING',value:()=>phase==='warp'?bearing.toFixed(1)+'°':'—'},
+        {label:'TRANSLATION',value:()=>({ready:'HOLDING AT MANDEVILLE POINT',in:'BREACHING',warp:'IN THE WARP',
+          out:'RE-ENTRY',done:'COMPLETE'})[phase]||'—'},
+      ]);
+      HUD.engage('TRANSLATE',true);
+      HUD.status('GELLER FIELD NOMINAL — DO NOT LOOK OUTSIDE');
+    },
+    engage(){
+      sim.running=true; phase='in'; t0=sim.t; geller=100; gellerMin=100;
+      rolledDays=rollTransit();
+      HUD.engage('IN TRANSIT',false); HUD.status('TRANSLATING');
+      drone=AUDIO.drone({f:33,type:'sawtooth',fc:130,vol:.2,detune:14});
+      AUDIO.noise({a:.3,h:.4,r:1.4,vol:.2,fc:200,fc1:60});
+    },
+    tick(dt){
+      const tp=sim.t-t0;
+      if(phase==='in'){
+        postSet(9,clamp(tp/IN,0,1)*.9,0);
+        if(tp>=IN){ phase='warp'; t0=sim.t; postSet(7,0,0); }
+      }
+      else if(phase==='warp'){
+        camDrift(sim.t*1.7,2.2);
+        const f=clamp(tp/WARPT,0,1);
+        POST.uAmt.value=Math.min(.93,POST.uAmt.value+dt*.8);
+        bearing=12+Math.sin(sim.t*.7)*8+Math.sin(sim.t*2.3)*3;
+        // geller random walk with dip events
+        geller=clamp(geller-dt*(.35+Math.random()*.9),64,100);
+        flick-=dt;
+        if(flick<=0){ flick=2+Math.random()*3;
+          if(Math.random()<.5){ geller-=3+Math.random()*6; POST.uAux.value=.5;
+            AUDIO.noise({a:.01,h:.05,r:.6,vol:.12,fc:900,q:8,type:'bandpass'});
+            setTimeout(()=>POST.uAux.value=0,120);
+          }
+        }
+        gellerMin=Math.min(gellerMin,geller);
+        const earthD=rolledDays*f;
+        baseClocks({shipYr:(12/365)*f,earthYr:earthD/365.25,vC:'N/A — NOT IN REALSPACE',
+          distLy:f*D_LY,comp:fmtX(Math.abs(rolledDays)*86400/WARPT),
+          shipNote:'(subjective)'});
+        if(f>=1){ phase='out'; t0=sim.t; postSet(9,0,0); drone?.stop(1);
+          AUDIO.tone({f:60,f1:240,type:'sine',a:.02,h:.2,r:1,vol:.2});
+          starGroup.rotation.set(.4,1.2,.2); ctx.arrive(); }
+      }
+      else if(phase==='out'){
+        const f=clamp(tp/OUT,0,1);
+        postSet(7,(1-f)*.9,0);
+        // sky corrects itself after a wrong-feeling beat
+        starGroup.rotation.x=lerp(starGroup.rotation.x,.0,f*.08);
+        if(f>=1){
+          phase='done'; sim.running=false; postSet(0,0,0);
+          const retro=rolledDays<0;
+          HUD.status(retro?'RE-ENTRY CONFIRMED — CHRONOMETER DISPUTE':'RE-ENTRY CONFIRMED');
+          ctx.finish([
+            ['EARTH ELAPSED',(retro?'−':'')+fmtDur(Math.abs(rolledDays)/365.25)+(retro?' — ARRIVED BEFORE DEPARTURE':''),
+              retro?'bad':(rolledDays>60?'warn':'')],
+            ['SHIP ELAPSED (SUBJECTIVE)','≈ 12 d'],
+            ['GELLER FIELD MINIMUM',gellerMin.toFixed(0)+' %',gellerMin<72?'warn':''],
+            ['THIS ROLL','median 21 d · re-run for different weather'],
+            ['VS LIGHT (4.25 yr)',retro?'arrived before you left':'arrived '+fmtDur(D_LY-rolledDays/365.25)+' sooner',
+              retro?'bad':'ok'],
+          ], retro?'ARRIVAL — BEFORE DEPARTURE':'ARRIVAL — PROXIMA CENTAURI b');
+        }
+      }
+      else baseClocks({shipYr:0,earthYr:0,vC:'—',distLy:phase==='done'?D_LY:0,comp:'—'});
+    },
+    exit(){ drone?.stop(.3); postSet(0,0,0); starGroup.rotation.set(0,0,0); }
+  };
+};
+
+/* ---------- FTL-07 STARGATE ---------- */
+SEQ_IMPL.gate = ()=>{
+  const DIAL_STEP=.92, APPROACH=3.6, RUSH=3.0;
+  let phase='ready', t0=0, chev=0, group=null, chevMats=[], puddle=null, puddleU=null, windowT=38*60;
+  const GLYPHS=['✶','◬','⊕','◇','☽','∴','⊙'];
+  function buildGate(){
+    group=new THREE.Group();
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(30,3.1,20,96),
+      new THREE.MeshStandardMaterial({color:0x39414c,metalness:.85,roughness:.45}));
+    group.add(ring);
+    const inner=new THREE.Mesh(new THREE.TorusGeometry(26.6,.7,12,96),
+      new THREE.MeshStandardMaterial({color:0x20262e,metalness:.7,roughness:.6}));
+    group.add(inner);
+    chevMats=[];
+    for(let i=0;i<9;i++){
+      const a=i/9*Math.PI*2+Math.PI/2;
+      const m=new THREE.MeshStandardMaterial({color:0x4a3a26,emissive:0x000000,metalness:.6,roughness:.4});
+      const c=new THREE.Mesh(new THREE.ConeGeometry(2.4,4.4,4),m);
+      c.position.set(Math.cos(a)*33.4,Math.sin(a)*33.4,0);
+      c.rotation.z=a+Math.PI/2;
+      group.add(c); chevMats.push(m);
+    }
+    puddleU={ uTime:{value:0}, uBurst:{value:0}, uOn:{value:0} };
+    puddle=new THREE.Mesh(new THREE.CircleGeometry(26.4,72),
+      new THREE.ShaderMaterial({ uniforms:puddleU, transparent:true, side:THREE.DoubleSide,
+        vertexShader:`uniform float uTime,uBurst; varying vec2 vUv; varying float vR;
+          void main(){ vUv=uv; vec3 p=position; float r=length(p.xy)/26.4; vR=r;
+            p.z+=sin(r*26.-uTime*5.)* .4*(1.-r);
+            p.z+=uBurst*exp(-pow((r-.2),2.)*8.)*22.*(.4+.6*sin(uTime*40.));
+            gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+        fragmentShader:`uniform float uTime,uOn,uBurst; varying float vR;
+          void main(){
+            float rip=sin(vR*34.-uTime*5.5)*.5+.5;
+            float rip2=sin(vR*61.+uTime*3.7)*.5+.5;
+            vec3 col=mix(vec3(.01,.10,.16),vec3(.45,.85,.95),rip*.45+rip2*.25);
+            col+=vec3(.7,.95,1.)*pow(1.-vR,2.2)*.5;
+            col*=uOn; col+=vec3(.8,.97,1.)*uBurst*.9;
+            gl_FragColor=vec4(col,uOn*.96);
+          }`}));
+    group.add(puddle);
+    const l=new THREE.PointLight(0x9adfee,0,300); l.position.set(0,0,30); group.add(l);
+    group.userData.light=l;
+    group.add(new THREE.AmbientLight(0x404a58,.7));
+    group.position.set(0,0,-118);
+    scene.add(group);
+  }
+  return {
+    enter(){
+      buildGate();
+      HUD.gauges([
+        {label:'CHEVRONS',value:()=>chev+' / 7',fill:()=>chev/7},
+        {label:'WORMHOLE',value:()=>({ready:'NO CONNECTION',dial:'DIALING',open:'STABLE',approach:'STABLE',
+          rush:'IN TRANSIT',done:'STABLE — FAR SIDE'})[phase]||'—'},
+        {label:'WINDOW',value:()=>phase==='ready'||phase==='dial'?'38:00 MAX':
+          Math.floor(windowT/60)+':'+String(Math.floor(windowT%60)).padStart(2,'0')},
+      ]);
+      HUD.engage('DIAL',true);
+      HUD.status('ADDRESS LAID IN — SEVEN SYMBOLS');
+    },
+    engage(){
+      sim.running=true; phase='dial'; t0=sim.t; chev=0;
+      HUD.engage('DIALING',false);
+    },
+    tick(dt){
+      puddleU.uTime.value=sim.t;
+      const tp=sim.t-t0;
+      if(phase==='dial'){
+        const want=Math.min(7,Math.floor(tp/DIAL_STEP)+1);
+        while(chev<want){
+          chevMats[chev].emissive.setHex(0xff8c2a); chevMats[chev].emissiveIntensity=1.6;
+          chev++;
+          HUD.status('CHEVRON '+chev+(chev===7?' LOCKED':' ENCODED')+' — '+GLYPHS.slice(0,chev).join(' '));
+          AUDIO.tone({f:240,type:'square',a:.004,h:.03,r:.12,vol:.06});
+          AUDIO.tone({f:70,type:'sine',a:.004,h:.06,r:.3,vol:.2});
+        }
+        if(tp>=7*DIAL_STEP+.4){
+          phase='kawoosh'; t0=sim.t;
+          AUDIO.noise({a:.02,h:.25,r:1.2,vol:.4,fc:300,fc1:2400,type:'bandpass',q:.8});
+          AUDIO.tone({f:50,f1:90,type:'sine',a:.02,h:.3,r:1,vol:.3});
+        }
+      }
+      else if(phase==='kawoosh'){
+        const f=clamp(tp/.95,0,1);
+        puddleU.uOn.value=Math.min(1,f*2);
+        puddleU.uBurst.value=Math.sin(f*Math.PI);
+        group.userData.light.intensity=f*120;
+        if(f>=1){ phase='open'; t0=sim.t; HUD.status('WORMHOLE STABLE — MOVE OUT'); }
+      }
+      else if(phase==='open'){
+        windowT=38*60-(sim.t-t0);
+        group.userData.light.intensity=60+Math.sin(sim.t*3)*14;
+        if(tp>1.4){ phase='approach'; t0=sim.t; }
+      }
+      else if(phase==='approach'){
+        windowT-=dt;
+        const f=ease(clamp(tp/APPROACH,0,1));
+        camera.position.z=-f*86;
+        if(f>=1){
+          phase='rush'; t0=sim.t;
+          postSet(9,1,1);
+          AUDIO.noise({a:.01,h:.1,r:.8,vol:.3,fc:4000,fc1:600});
+          setTimeout(()=>{ postSet(8,0,0); },120);
+        }
+      }
+      else if(phase==='rush'){
+        windowT-=dt;
+        POST.uAmt.value=Math.min(1,POST.uAmt.value+dt*2);
+        camDrift(sim.t*2,2.5);
+        if(tp>=RUSH){
+          phase='done'; sim.running=false;
+          postSet(0,0,0);
+          camera.position.z=0; camera.rotation.set(0,0,0);
+          group.visible=false;
+          starGroup.rotation.set(.2,4.4,.1); ctx.arrive();
+          HUD.status('GATE CLOSES IN '+Math.floor(windowT/60)+':'+String(Math.floor(windowT%60)).padStart(2,'0'));
+          ctx.finish([
+            ['DIAL SEQUENCE',(7*DIAL_STEP).toFixed(1)+' s — 7 chevrons'],
+            ['TRANSIT','Δt ≈ 0','ok'],
+            ['REASSEMBLY','PATTERN INTACT'],
+            ['WINDOW REMAINING',Math.floor(windowT/60)+':'+String(Math.floor(windowT%60)).padStart(2,'0')+' / 38:00'],
+            ['VS LIGHT (4.25 yr)','arrived 4.25 yr sooner — gate was shipped ahead at sublight','ok'],
+          ]);
+        }
+      }
+      baseClocks({shipYr:0,earthYr:phase==='done'?0:0,vC:phase==='rush'?'∞ (pattern transmission)':'—',
+        distLy:phase==='done'?D_LY:0,comp:'×1 (real time)'});
+    },
+    exit(){ if(group){scene.remove(group);} camera.position.z=0; postSet(0,0,0); starGroup.rotation.set(0,0,0); }
+  };
+};
+
+/* ---------- FTL-08 ALCUBIERRE METRIC ---------- */
+SEQ_IMPL.alcubierre = ()=>{
+  const Z0=40, Z1=-380, R=34;
+  let phase='ready', vC=10, bubbleZ=Z0, gridU=null, grid=null, ship=null, dist=0, comp=1,
+      era=1, throb=null, slider;
+  const ERAS=[
+    ["'97","PFENNING–FORD: ~10¹⁰ × OBSERVABLE UNIVERSE"],
+    ["'99","VAN DEN BROECK: ~ A FEW SOLAR MASSES (NEGATIVE)"],
+    ["'11","WHITE: ~500 kg-EQUIVALENT (CONTESTED)"]];
+  const recompute=()=>{ comp=((D_LY-dist)/vC*YR_S)/Math.max(8,26-(phase==='transit'?sim.t:0)); };
+  function buildGrid(){
+    const pos=[], xs=[], zs=[];
+    for(let x=-150;x<=150;x+=6)xs.push(x);
+    for(let z=-420;z<=80;z+=6)zs.push(z);
+    // lines along z (subdivided)
+    for(const x of xs) for(let z=-420;z<80;z+=6){ pos.push(x,0,z, x,0,z+6); }
+    for(const z of zs) for(let x=-150;x<150;x+=6){ pos.push(x,0,z, x+6,0,z); }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pos),3));
+    gridU={ uBubbleZ:{value:Z0}, uOn:{value:0}, uTime:{value:0} };
+    const mat=new THREE.ShaderMaterial({ uniforms:gridU, transparent:true,
+      blending:THREE.AdditiveBlending, depthWrite:false,
+      vertexShader:`
+        uniform float uBubbleZ,uOn; varying vec3 vCol; varying float vA;
+        void main(){
+          vec3 p=position;
+          float dzn=(p.z-uBubbleZ)/${R.toFixed(1)};
+          float rr=length(vec2(p.x/${R.toFixed(1)},dzn));
+          float dip=dzn*exp(-rr*rr);
+          p.y+=26.*dip*uOn;
+          float mag=abs(dip);
+          vec3 contract=vec3(.25,.6,1.); vec3 expand=vec3(1.,.3,.25);
+          vCol=mix(vec3(.18,.34,.38), mix(contract,expand,smoothstep(-.6,.6,dzn))*2.2, clamp(mag*3.,0.,1.)*uOn);
+          vA=.30+.7*clamp(mag*3.*uOn,0.,1.);
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+        }`,
+      fragmentShader:`varying vec3 vCol; varying float vA;
+        void main(){ gl_FragColor=vec4(vCol,vA*.85); }`});
+    grid=new THREE.LineSegments(geo,mat); grid.frustumCulled=false;
+    scene.add(grid);
+    ship=new THREE.Group();
+    const body=new THREE.Mesh(new THREE.ConeGeometry(1.6,7,16),
+      new THREE.MeshBasicMaterial({color:0xbfffe9}));
+    body.rotation.x=-Math.PI/2; ship.add(body);
+    const l=new THREE.PointLight(0x5ee6c8,80,90); l.position.y=6; ship.add(l);
+    ship.position.set(0,5,Z0);
+    scene.add(ship);
+  }
+  return {
+    enter(){
+      buildGrid();
+      camera.position.set(86,58,128); camera.lookAt(0,0,-70);
+      const wrap=document.createElement('div'); wrap.className='gauge throttle';
+      wrap.innerHTML=`<div class="glab"><span>APPARENT VELOCITY</span><span class="gval" id="avval">10 c</span></div>
+        <input type="range" id="av" min="1" max="100" step="1" value="10">`;
+      slider=wrap.querySelector('#av');
+      slider.addEventListener('input',()=>{ vC=parseFloat(slider.value);
+        wrap.querySelector('#avval').textContent=vC.toFixed(0)+' c'; recompute(); });
+      const eras=document.createElement('div'); eras.className='gauge';
+      eras.innerHTML=`<div class="glab"><span>NEGATIVE ENERGY BUDGET</span></div>
+        <div style="display:flex;gap:6px;margin:4px 0 6px;pointer-events:auto">${
+          ERAS.map((e,i)=>`<button class="chromebtn era" data-i="${i}" style="padding:4px 10px">${e[0]}</button>`).join('')}</div>
+        <div class="glab"><span class="gval" id="eraval" style="letter-spacing:.06em">${ERAS[1][1]}</span></div>`;
+      eras.querySelectorAll('.era').forEach(b=>b.addEventListener('click',()=>{
+        era=+b.dataset.i; eras.querySelector('#eraval').textContent=ERAS[era][1];
+        eras.querySelectorAll('.era').forEach((x,i)=>x.classList.toggle('on',i===era));
+      }));
+      eras.querySelectorAll('.era')[1].classList.add('on');
+      HUD.gauges([
+        {custom:wrap},
+        {custom:eras},
+        {label:'PROPER ACCELERATION (INSIDE)',value:()=>'0 g — FREE FALL'},
+        {label:'TIME DILATION (INSIDE)',value:()=>'NONE — SHIP CLOCK = EARTH CLOCK'},
+        {label:'BUBBLE WALL',value:()=>'CAUSALLY DISCONNECTED — NO STEERING',alert:()=>phase==='transit'},
+      ]);
+      HUD.engage('FORM BUBBLE',true);
+      HUD.status('VIEW FROM OUTSIDE — THE MATHEMATICS IS THE SPECTACLE');
+    },
+    engage(){
+      sim.running=true; phase='form'; sim.t=0; dist=0; bubbleZ=Z0;
+      HUD.engage('UNDER WAY',false); HUD.status('CONTRACTION AHEAD — EXPANSION BEHIND');
+      throb=AUDIO.drone({f:46,type:'sine',fc:200,vol:.18});
+    },
+    tick(dt){
+      gridU.uTime.value=sim.t;
+      if(phase==='form'){
+        gridU.uOn.value=clamp(sim.t/2.2,0,1);
+        if(sim.t>2.2){ phase='transit'; recompute(); }
+        baseClocks({shipYr:0,earthYr:0,vC,distLy:0,comp:'—'});
+      }
+      else if(phase==='transit'){
+        dist=Math.min(D_LY, dist + vC*(dt*comp)/YR_S);
+        const f=dist/D_LY;
+        bubbleZ=lerp(Z0,Z1,f);
+        gridU.uBubbleZ.value=bubbleZ;
+        ship.position.z=bubbleZ;
+        throb?.set({f:46+vC*.5,fc:200+vC*6});
+        if(throb)throb.setVol(.12+.08*Math.sin(sim.t*3.1));
+        const yr=dist/vC;
+        baseClocks({shipYr:yr,earthYr:yr,vC,distLy:dist,comp:fmtX(comp),
+          shipNote:'(no dilation inside bubble)'});
+        if(dist>=D_LY){
+          phase='relax'; sim.running=false; throb?.stop(1.5);
+          HUD.status('RELAXING METRIC');
+        }
+      }
+      else if(phase==='relax'){
+        gridU.uOn.value=Math.max(0,gridU.uOn.value-dt*.7);
+        if(gridU.uOn.value<=0){
+          phase='done';
+          camera.position.set(0,0,0); camera.lookAt(0,0,-1); camera.rotation.set(0,0,0);
+          grid.visible=false; ship.visible=false;
+          ctx.arrive();
+          const yr=D_LY/vC;
+          ctx.finish([
+            ['APPARENT VELOCITY',fmtC(vC)],
+            ['EARTH ELAPSED',fmtDur(yr)],
+            ['SHIP ELAPSED',fmtDur(yr)+' — no dilation inside','ok'],
+            ['ENERGY BUDGET (SELECTED)',ERAS[era][1].toLowerCase()],
+            ['STEERING','none — destination set before departure','warn'],
+            ['VS LIGHT (4.25 yr)','arrived '+fmtDur(Math.max(0,D_LY-yr))+' sooner','ok'],
+          ]);
+        }
+      }
+    },
+    exit(){ throb?.stop(.3); if(grid)scene.remove(grid); if(ship)scene.remove(ship);
+      camera.position.set(0,0,0); camera.rotation.set(0,0,0); }
+  };
+};
+
+/* ---------- FTL-09 TRAVERSABLE WORMHOLE ---------- */
+SEQ_IMPL.wormhole = ()=>{
+  const APPROACH=10.5;
+  let phase='ready', t0=0, mouth=null, mouthU=null, shimmer=null;
+  function buildMouth(){
+    mouthU={ uTime:{value:0}, uProx:{value:new THREE.Vector3(0,0,-1)} };
+    mouth=new THREE.Mesh(new THREE.SphereGeometry(30,72,48), new THREE.ShaderMaterial({
+      uniforms:mouthU,
+      vertexShader:`varying vec3 vW; varying vec3 vN;
+        void main(){ vW=(modelMatrix*vec4(position,1.)).xyz; vN=normalize(mat3(modelMatrix)*normal);
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+      fragmentShader:`
+        uniform float uTime; uniform vec3 uProx; varying vec3 vW; varying vec3 vN;
+        float h3(vec3 p){ p=fract(p*vec3(443.897,441.423,437.195)); p+=dot(p,p.yzx+19.19); return fract((p.x+p.y)*p.z); }
+        vec3 starsA(vec3 d){
+          vec3 col=vec3(.004,.006,.012);
+          vec3 g=floor(d*70.); float h=h3(g);
+          if(h>.995){ float br=fract(h*113.7)*2.4; col+=vec3(.75,.85,1.)*br; }
+          vec3 g2=floor(d*28.); float h2=h3(g2+7.);
+          if(h2>.9965){ col+=vec3(1.,.9,.75)*2.2; }
+          return col;
+        }
+        vec3 starsB(vec3 d){
+          vec3 col=vec3(.012,.004,.006);
+          vec3 g=floor(d*60.); float h=h3(g+3.3);
+          if(h>.997){ col+=vec3(1.,.7,.5)*fract(h*91.3)*1.5; }
+          float prox=pow(max(dot(normalize(d),normalize(uProx)),0.),520.);
+          col+=vec3(1.,.36,.14)*prox*1.6;
+          col+=vec3(.5,.12,.05)*pow(max(dot(normalize(d),normalize(uProx)),0.),40.)*.35;
+          return col;
+        }
+        void main(){
+          vec3 dir=normalize(vW-cameraPosition);
+          vec3 n=normalize(vN);
+          float c=clamp(dot(-dir,n),0.,1.);          // 1 at center, 0 at rim
+          // swirl around view axis, stronger near rim
+          float ang=(1.-c)*(1.-c)*2.6 + .12*sin(uTime*.4);
+          vec3 k=dir;
+          vec3 nr=n*cos(ang)+cross(k,n)*sin(ang)+k*dot(k,n)*(1.-cos(ang));
+          // bend: rim rays graze (sample sky A bent), core rays pass through (sky B)
+          vec3 bent=normalize(mix(dir,reflect(dir,nr),pow(1.-c,1.6)*1.15));
+          vec3 through=normalize(mix(-nr,dir,.22));
+          float core=smoothstep(.30,.62,c);
+          vec3 col=mix(starsA(bent)*1.15,starsB(through),core);
+          // Einstein ring
+          float ring=exp(-pow((c-.34)*16.,2.));
+          col+=vec3(1.,.92,.78)*ring*1.15;
+          col+=vec3(.6,.75,1.)*pow(1.-c,5.)*.45;    // rim glow
+          col=min(col,vec3(2.0));                   // keep bloom civil
+          gl_FragColor=vec4(col,1.);
+        }`}));
+    mouth.position.set(0,1,-170);
+    scene.add(mouth);
+  }
+  return {
+    enter(){
+      buildMouth();
+      bloom.strength=.5;
+      HUD.gauges([
+        {label:'THROAT RADIUS',value:()=>'30 m CLASS — TUNED FOR < 1 g TIDES'},
+        {label:'EXOTIC MATTER',value:()=>'NEC VIOLATION AT THROAT — REQUIRED',alert:()=>true},
+        {label:'LENSING',value:()=>phase==='approach'?'EINSTEIN RING RESOLVED':'—'},
+        {label:'FAR MOUTH',value:()=>'PROXIMA SYSTEM — EMPLACED AT SUBLIGHT'},
+      ]);
+      HUD.engage('APPROACH THROAT',true);
+      HUD.status('BOTH SKIES VISIBLE — THE FAR ONE WEARS THE RING');
+      shimmer=null;
+    },
+    engage(){
+      sim.running=true; phase='approach'; t0=sim.t;
+      HUD.engage('ON FINAL',false); HUD.status('');
+      shimmer=AUDIO.drone({f:220,type:'sine',fc:900,vol:.05,detune:5});
+    },
+    tick(dt){
+      mouthU.uTime.value=sim.t;
+      if(phase==='approach'){
+        const f=ease(clamp((sim.t-t0)/APPROACH,0,1));
+        camera.position.z=-f*128;
+        camDrift(sim.t,.5);
+        shimmer?.set({f:220+f*300,fc:900+f*1200});
+        baseClocks({shipYr:0,earthYr:0,vC:'SUBLIGHT ON FINAL',distLy:0,comp:'×1 (real time)'});
+        if(f>=.995){
+          phase='through'; t0=sim.t;
+          postSet(9,0,1);
+          AUDIO.noise({a:.05,h:.15,r:1.6,vol:.25,fc:800,fc1:7000,type:'bandpass',q:.7});
+          shimmer?.stop(.4);
+        }
+      }
+      else if(phase==='through'){
+        const f=clamp((sim.t-t0)/.8,0,1);
+        postSet(9,Math.sin(f*Math.PI),1);
+        if(f>=.5&&mouth.visible){
+          mouth.visible=false;
+          camera.position.z=0;
+          starGroup.rotation.set(.3,2.8,.12);
+          ctx.arrive();
+        }
+        if(f>=1){
+          phase='done'; sim.running=false; postSet(0,0,0);
+          HUD.status('THROAT BEHIND YOU — IT LOOKS LIKE HOME FROM HERE');
+          baseClocks({shipYr:0,earthYr:0,vC:'—',distLy:D_LY,comp:'×1 (real time)'});
+          ctx.finish([
+            ['TRANSIT','Δt ≈ 0 through throat','ok'],
+            ['TIDES','< 1 g — as designed (M–T 1988)','ok'],
+            ['LENSING','Einstein ring observed on approach'],
+            ['INFRASTRUCTURE','far mouth emplaced at sublight — someone paid full fare','warn'],
+            ['VS LIGHT (4.25 yr)','arrived 4.25 yr sooner','ok'],
+          ]);
+        }
+      }
+    },
+    exit(){ shimmer?.stop(.3); if(mouth)scene.remove(mouth); bloom.strength=.85;
+      camera.position.z=0; postSet(0,0,0); starGroup.rotation.set(0,0,0); }
+  };
+};
+
+/* ---------- FTL-10 KRASNIKOV TUBE ---------- */
+SEQ_IMPL.krasnikov = ()=>{
+  const OUT=11, TURN=1.6, BACK=7;
+  const EARTH_OUT=D_LY/0.999, PROPER_OUT=EARTH_OUT/22.366, ARRIVE_T=11/365.25; // yr
+  let phase='ready', t0=0, ship=null, tube=null, tubeU=null, sol=null, prox=null,
+      insetSvg=null, wOut=null, wBack=null, engine=null;
+  const Z_A=30, Z_B=-440;
+  function spr(color,scale,z){
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:coronaSprite.material.map,
+      color:new THREE.Color(color),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));
+    sp.scale.set(scale,scale,1); sp.position.set(0,0,z); scene.add(sp); return sp;
+  }
+  function buildScene(){
+    sol=spr('#fff2c9',40,Z_A+30);
+    prox=spr('#ff6a35',26,Z_B-30);
+    ship=new THREE.Group();
+    const b=new THREE.Mesh(new THREE.ConeGeometry(1.3,6,12),new THREE.MeshBasicMaterial({color:0xeaffd6}));
+    b.rotation.x=-Math.PI/2; ship.add(b);
+    const l=new THREE.PointLight(0x9fe05c,60,70); ship.add(l);
+    ship.position.set(0,0,Z_A); scene.add(ship);
+    tubeU={ uTime:{value:0}, uHot:{value:0} };
+    tube=new THREE.Mesh(new THREE.CylinderGeometry(5.5,5.5,1,18,1,true),
+      new THREE.ShaderMaterial({ uniforms:tubeU, transparent:true, side:THREE.DoubleSide,
+        blending:THREE.AdditiveBlending, depthWrite:false,
+        vertexShader:`varying vec2 vUv; void main(){ vUv=uv;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+        fragmentShader:`uniform float uTime,uHot; varying vec2 vUv;
+          void main(){
+            float rings=pow(.5+.5*sin(vUv.y*200.-uTime*2.),6.);
+            float strands=pow(.5+.5*sin(vUv.x*40.+uTime*.7),8.);
+            vec3 col=vec3(.45,.85,.30)*(rings*.5+strands*.3+.06);
+            col*= .5+1.6*uHot;
+            gl_FragColor=vec4(col,.16+.22*uHot);
+          }`}));
+    tube.rotation.x=Math.PI/2; tube.visible=false;
+    scene.add(tube);
+    camera.position.set(46,20,86); camera.lookAt(0,0,-120);
+  }
+  function buildInset(){
+    const NS='http://www.w3.org/2000/svg';
+    const box=$('#inset'); box.classList.add('show');
+    box.innerHTML='<div class="cap">SPACETIME — EARTH FRAME · x: LY → · t: YR ↑</div>';
+    insetSvg=document.createElementNS(NS,'svg');
+    insetSvg.setAttribute('viewBox','0 0 240 240'); insetSvg.setAttribute('width','240'); insetSvg.setAttribute('height','240');
+    box.prepend(insetSvg);
+    const X=x=>26+x/4.6*200, Y=t=>214-t/4.6*200;
+    const mk=(tag,attrs)=>{ const e=document.createElementNS(NS,tag);
+      for(const k in attrs)e.setAttribute(k,attrs[k]); insetSvg.appendChild(e); return e; };
+    mk('line',{x1:X(0),y1:Y(0),x2:X(0),y2:Y(4.5),stroke:'rgba(140,196,255,.35)','stroke-width':1});
+    mk('line',{x1:X(0),y1:Y(0),x2:X(4.5),y2:Y(0),stroke:'rgba(140,196,255,.35)','stroke-width':1});
+    mk('line',{x1:X(0),y1:Y(0),x2:X(4.4),y2:Y(4.4),stroke:'rgba(140,196,255,.30)','stroke-dasharray':'3 4'});
+    const t1=mk('text',{x:X(3.1),y:Y(3.45),fill:'rgba(140,196,255,.5)','font-size':'8','font-family':'IBM Plex Mono'});
+    t1.textContent='light cone';
+    wOut=mk('polyline',{fill:'none',stroke:'#9fe05c','stroke-width':1.6,points:''});
+    wBack=mk('polyline',{fill:'none',stroke:'#ff5d5d','stroke-width':1.6,points:''});
+    const lab=(x,t,txt,fill='#9fb2c6')=>{ const e=mk('text',{x:X(x)+4,y:Y(t)-4,fill,'font-size':'8.5','font-family':'IBM Plex Mono'}); e.textContent=txt; };
+    mk('circle',{cx:X(0),cy:Y(0),r:2.4,fill:'#fff'}); lab(0,0,'A depart');
+    mk('circle',{cx:X(4.25),cy:Y(4.25),r:2.4,fill:'#9fe05c'}); lab(3.0,4.32,'B star — tube done');
+    mk('circle',{cx:X(0),cy:Y(.03),r:2.4,fill:'#ff5d5d'}); lab(.04,.42,'C home, 11 d later','#ff5d5d');
+    return {X,Y};
+  }
+  let XY=null, outPts='', backPts='';
+  return {
+    enter(){
+      buildScene(); XY=buildInset();
+      HUD.gauges([
+        {label:'LEG',value:()=>({ready:'PRE-DEPARTURE',out:'OUTBOUND — LAYING TUBE',turn:'TURNAROUND',
+          back:'RETURN — INSIDE TUBE',done:'COMPLETE'})[phase]},
+        {label:'VELOCITY',value:()=>phase==='out'?'0.999 c (γ = 22.4)':phase==='back'?'SUPERLUMINAL — CONES TILTED':'—'},
+        {label:'TUBE',value:()=>phase==='ready'?'NONE — MUST BE LAID FIRST':phase==='out'?'EXTRUDING':'COMPLETE',
+         alert:()=>false},
+        {label:'SECOND TUBE',value:()=>'NOT BUILT — KEEP IT THAT WAY',alert:()=>phase==='done'},
+      ]);
+      HUD.engage('DEPART — LAY THE RAIL',true);
+      HUD.status('ROUND TRIP DEMONSTRATION — OUTBOUND PAYS FULL FARE');
+      HUD.route('FTL-10 · SOL → PROXIMA → SOL · 8.49 LY ROUND TRIP');
+    },
+    engage(){
+      sim.running=true; phase='out'; t0=sim.t;
+      HUD.engage('OUTBOUND',false); HUD.status('');
+      engine=AUDIO.drone({f:52,type:'sawtooth',fc:160,vol:.08});
+    },
+    tick(dt){
+      tubeU.uTime.value=sim.t;
+      const tp=sim.t-t0;
+      if(phase==='out'){
+        const f=clamp(tp/OUT,0,1);
+        const z=lerp(Z_A,Z_B,f);
+        ship.position.z=z;
+        tube.visible=true;
+        tube.scale.y=Math.max(.001,Math.abs(z-Z_A));
+        tube.position.z=(Z_A+z)/2;
+        const earthYr=f*EARTH_OUT;
+        outPts+=` ${XY.X(f*4.25)},${XY.Y(earthYr)}`;
+        wOut.setAttribute('points',outPts.trim());
+        baseClocks({shipYr:f*PROPER_OUT,earthYr,vC:.999,distLy:f*D_LY,
+          comp:fmtX(EARTH_OUT*YR_S/OUT),shipNote:'(γ = 22.4)'});
+        if(f>=1){ phase='turn'; t0=sim.t; engine?.set({f:30,fc:90});
+          HUD.caption('tube complete — 4.25 years of Earth time spent, 69 days aboard. turning for home.',5);
+          tubeU.uHot.value=.3;
+        }
+      }
+      else if(phase==='turn'){
+        if(tp>=TURN){ phase='back'; t0=sim.t; tubeU.uHot.value=1;
+          AUDIO.noise({a:.1,h:.3,r:1,vol:.18,fc:300,fc1:1800,type:'bandpass',q:2}); }
+      }
+      else if(phase==='back'){
+        const f=clamp(tp/BACK,0,1);
+        ship.position.z=lerp(Z_B,Z_A,f);
+        // Earth coordinate time AT THE SHIP decreases along the return leg
+        const tCoord=lerp(EARTH_OUT,ARRIVE_T,f);
+        backPts=` ${XY.X(4.25)},${XY.Y(EARTH_OUT)}`;
+        const steps=Math.ceil(f*24);
+        let s='';
+        for(let i=0;i<=steps;i++){ const ff=i/24;
+          s+=` ${XY.X(lerp(4.25,0,ff))},${XY.Y(lerp(EARTH_OUT,ARRIVE_T,ff))}`; }
+        wBack.setAttribute('points',(backPts+s).trim());
+        baseClocks({shipYr:PROPER_OUT+f*(3/365.25),earthYr:tCoord,vC:'≈ 140 c EFFECTIVE',
+          distLy:D_LY+f*D_LY,comp:fmtX((EARTH_OUT-ARRIVE_T)*YR_S/BACK),
+          shipNote:'(coordinate t at ship — decreasing)'});
+        if(f>=1){
+          phase='done'; sim.running=false; engine?.stop(1); tubeU.uHot.value=.5;
+          HUD.status('HOME — 11 DAYS AFTER YOU LEFT. YOUR OUTBOUND SELF IS STILL EN ROUTE.');
+          ctx.finish([
+            ['EARTH ROUND TRIP','11 days','ok'],
+            ['YOUR LOG','72 days aboard (69 out + 3 back)'],
+            ['OUTBOUND LEG','4.25 yr Earth frame — full fare, once'],
+            ['EN ROUTE OBSERVERS COUNTED','two of you, passing in opposite directions','warn'],
+            ['CAUSALITY','intact — arrival is after departure','ok'],
+            ['SECOND ANTIPARALLEL TUBE','would close a timelike loop — not built','warn'],
+          ],'RETURN — SOL, T+11 DAYS');
+        }
+      }
+      else if(phase==='ready'){
+        baseClocks({shipYr:0,earthYr:0,vC:'—',distLy:0,comp:'—'});
+      }
+    },
+    exit(){ engine?.stop(.3); [ship,tube,sol,prox].forEach(o=>o&&scene.remove(o));
+      $('#inset').classList.remove('show'); $('#inset').innerHTML='';
+      camera.position.set(0,0,0); camera.rotation.set(0,0,0);
+      HUD.route('SOL → PROXIMA CENTAURI · 4.2465 LY'); }
+  };
+};
+
+/* ---------- FTL-11 TACHYON CHANNEL ---------- */
+SEQ_IMPL.tachyon = ()=>{
+  let beta=.7, u=3, svg=null, pulse=null, phase='ready', t0=0, ev=null, verdictEl=null;
+  const NS='http://www.w3.org/2000/svg';
+  const X=x=>34+x/3.6*300, Y=t=>334-t/3.6*300;
+  function events(){
+    const tA=1;
+    const tB=u/(u-beta), xB=beta*tB;                     // signal A->B at +u
+    const m=(1-u*beta)/(beta-u);                          // reply slope dt/dx in Earth frame
+    const tC=tB+(0-xB)*m;
+    return {tA,tB,xB,tC,paradox:tC<tA-1e-9,even:Math.abs(tC-tA)<1e-9};
+  }
+  function rebuild(){
+    const box=$('#minkowski');
+    box.innerHTML='';
+    svg=document.createElementNS(NS,'svg');
+    svg.setAttribute('viewBox','0 0 360 360'); svg.setAttribute('width','340'); svg.setAttribute('height','340');
+    box.appendChild(svg);
+    const ctl=document.createElement('div'); ctl.className='ctl';
+    ctl.innerHTML=`
+      <label>STATION VELOCITY β = <span id="bval">${beta.toFixed(2)}</span>
+        <input id="bs" type="range" min="0.05" max="0.95" step="0.01" value="${beta}"></label>
+      <label>SIGNAL SPEED u = <span id="uval">${u.toFixed(1)}</span> c
+        <input id="us" type="range" min="1.1" max="10" step="0.1" value="${u}"></label>`;
+    box.appendChild(ctl);
+    verdictEl=document.createElement('div'); verdictEl.className='verdict'; box.appendChild(verdictEl);
+    ctl.querySelector('#bs').addEventListener('input',e=>{ beta=+e.target.value;
+      ctl.querySelector('#bval').textContent=beta.toFixed(2); draw(); });
+    ctl.querySelector('#us').addEventListener('input',e=>{ u=+e.target.value;
+      ctl.querySelector('#uval').textContent=u.toFixed(1); draw(); });
+    draw();
+    box.classList.add('show');
+  }
+  function draw(){
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    const mk=(tag,attrs,txt)=>{ const e=document.createElementNS(NS,tag);
+      for(const k in attrs)e.setAttribute(k,attrs[k]); if(txt)e.textContent=txt; svg.appendChild(e); return e; };
+    ev=events();
+    const {tA,tB,xB,tC,paradox}=ev;
+    // axes + cone
+    mk('line',{x1:X(0),y1:Y(0),x2:X(0),y2:Y(3.5),stroke:'rgba(140,196,255,.4)','stroke-width':1});
+    mk('line',{x1:X(0),y1:Y(0),x2:X(3.5),y2:Y(0),stroke:'rgba(140,196,255,.4)','stroke-width':1});
+    mk('text',{x:X(.06),y:Y(3.32),fill:'#5e7186','font-size':'9','font-family':'IBM Plex Mono'},'t (yr) — EARTH');
+    mk('text',{x:X(2.7),y:Y(.12),fill:'#5e7186','font-size':'9','font-family':'IBM Plex Mono'},'x (ly)');
+    // light cone from A
+    mk('line',{x1:X(0),y1:Y(tA),x2:X(2.4),y2:Y(tA+2.4),stroke:'rgba(255,255,255,.18)','stroke-dasharray':'3 4'});
+    mk('text',{x:X(1.9),y:Y(2.75),fill:'rgba(255,255,255,.3)','font-size':'8','font-family':'IBM Plex Mono'},'light from A');
+    // the forbidden zone: Earth's past of A
+    if(paradox) mk('rect',{x:X(0)-3,y:Y(tA),width:6,height:Y(0)-Y(tA),fill:'rgba(255,83,89,.25)'});
+    // worldlines
+    mk('line',{x1:X(0),y1:Y(0),x2:X(0),y2:Y(3.5),stroke:'#7fd4ff','stroke-width':1.8});
+    mk('text',{x:X(0)+5,y:Y(3.1),fill:'#7fd4ff','font-size':'8.5','font-family':'IBM Plex Mono'},'EARTH');
+    const shipT=3.4, shipX=beta*shipT;
+    mk('line',{x1:X(0),y1:Y(0),x2:X(Math.min(shipX,3.5)),y2:Y(Math.min(shipX,3.5)/beta),stroke:'#ffb454','stroke-width':1.8});
+    mk('text',{x:X(Math.min(shipX,3.3))-30,y:Y(Math.min(shipX,3.3)/beta)-6,fill:'#ffb454','font-size':'8.5','font-family':'IBM Plex Mono'},'SHIP β='+beta.toFixed(2));
+    // signals
+    mk('line',{x1:X(0),y1:Y(tA),x2:X(xB),y2:Y(tB),stroke:'#ff5d5d','stroke-width':1.4,'stroke-dasharray':'5 3'});
+    mk('line',{x1:X(xB),y1:Y(tB),x2:X(0),y2:Y(tC),stroke:'#ff5d5d','stroke-width':1.4,'stroke-dasharray':'2 3'});
+    // events
+    const dot=(x,t,c,label,dy=-6)=>{ mk('circle',{cx:X(x),cy:Y(t),r:3,fill:c});
+      mk('text',{x:X(x)+6,y:Y(t)+dy+10,fill:c,'font-size':'9','font-family':'IBM Plex Mono'},label); };
+    dot(0,tA,'#e8f0f8','A send t='+tA.toFixed(2));
+    dot(xB,tB,'#ffb454','B reply t='+tB.toFixed(2));
+    dot(0,tC,paradox?'#ff5d5d':'#69e2b0','C receive t='+tC.toFixed(2),6);
+    pulse=mk('circle',{cx:X(0),cy:Y(tA),r:4,fill:'#fff',opacity:0});
+    setVerdict();
+  }
+  function setVerdict(){
+    const {tA,tC,paradox,even}=ev;
+    verdictEl.innerHTML = paradox
+      ? `REPLY ARRIVES ${ (tA-tC).toFixed(2) } YR BEFORE TRANSMISSION — u·β = ${(u*beta).toFixed(2)} > 1, ROUND TRIP ENTERS THE PAST`
+      : even ? 'REPLY ARRIVES AS YOU SEND — THE EDGE CASE'
+      : `CAUSAL ORDER HOLDS — REPLY ${ (tC-tA).toFixed(2) } YR AFTER SEND. RAISE β·u PAST THE THRESHOLD β > 2u/(1+u²)`;
+    verdictEl.style.color = paradox ? 'var(--red)' : even ? 'var(--amber)' : 'var(--dim)';
+  }
+  return {
+    enter(){
+      rebuild();
+      streakUniforms.uColor.value.set('#ff5d5d');
+      streakUniforms.uBright.value=.25; streakUniforms.uStretch.value=14;
+      HUD.gauges([
+        {label:'CONDITION u·β',value:()=>(u*beta).toFixed(2)+(u*beta>1?'  > 1':'  ≤ 1'),alert:()=>u*beta>1},
+        {label:'ANTITELEPHONE THRESHOLD',value:()=>'β > 2u/(1+u²) = '+(2*u/(1+u*u)).toFixed(2)},
+        {label:'CARRIER',value:()=>'TACHYON — IMAGINARY REST MASS'},
+      ]);
+      HUD.engage('TRANSMIT',true);
+      HUD.status('NOT A SHIP — A RADIO. THE DIAGRAM IS LIVE; DRAG THE SLIDERS.');
+      HUD.route('FTL-11 · EARTH ⇄ OUTBOUND STATION · SIGNALS ONLY');
+    },
+    engage(){
+      sim.running=true; phase='go'; t0=sim.t; ev=events();
+      HUD.engage('TRANSMITTING',false);
+      AUDIO.tone({f:1320,type:'sine',a:.005,h:.03,r:.4,vol:.12});
+    },
+    tick(dt){
+      streakUniforms.uFlow.value-=dt*18;   // tachyons flow the wrong way
+      const {tA,tB,xB,tC,paradox}=ev;
+      if(phase==='go'){
+        const tp=sim.t-t0, T1=2.0, T2=2.0;
+        pulse.setAttribute('opacity',1);
+        if(tp<T1){
+          const f=tp/T1;
+          pulse.setAttribute('cx',X(lerp(0,xB,f))); pulse.setAttribute('cy',Y(lerp(tA,tB,f)));
+        } else if(tp<T1+T2){
+          const f=(tp-T1)/T2;
+          if(f<.05)AUDIO.tone({f:1760,type:'sine',a:.12,h:0,r:.05,vol:.1}); // reversed-envelope ping
+          pulse.setAttribute('cx',X(lerp(xB,0,f))); pulse.setAttribute('cy',Y(lerp(tB,tC,f)));
+        } else {
+          phase='done'; sim.running=false; pulse.setAttribute('opacity',0);
+          HUD.engage('TRANSMIT AGAIN',true);
+          AUDIO.tone({f:paradox?392:660,f1:paradox?262:660,type:'sine',a:.01,h:.1,r:.6,vol:.12});
+          ctx.finish([
+            ['SENT (EARTH CLOCK)','t = '+tA.toFixed(2)+' yr'],
+            ['RECEIVED AT STATION','t = '+tB.toFixed(2)+' yr · x = '+xB.toFixed(2)+' ly'],
+            ['REPLY ARRIVES',
+              't = '+tC.toFixed(2)+' yr'+(paradox?' — BEFORE YOU SENT':''),paradox?'bad':'ok'],
+            ['CONDITION','u·β = '+(u*beta).toFixed(2)+(paradox?' > 1 — past breached':' — order preserved')],
+            ['VERDICT',paradox?'FTL + relativity ⇒ time travel. Pick two.':'causal — this time','ok'],
+          ],'TRANSMISSION LOG');
+        }
+      }
+      baseClocks({shipYr:'N/A — NO SHIP',earthYr:0,vC:u+' c (SIGNAL)',distLy:0,comp:'DIAGRAM TIME'});
+    },
+    exit(){ $('#minkowski').classList.remove('show'); $('#minkowski').innerHTML='';
+      streakUniforms.uColor.value.set('#9fc8ff'); streakUniforms.uBright.value=0;
+      streakUniforms.uStretch.value=0;
+      HUD.route('SOL → PROXIMA CENTAURI · 4.2465 LY'); }
+  };
+};
+
+/* ---------- generic fallbacks (used until a bespoke sequence lands) ---------- */
+function genericInstant(ex){
+  let phase='ready', t0=0;
+  return {
+    enter(){ HUD.gauges([{label:'CHARGE',value:()=>phase==='charge'?'…':'READY',
+        fill:()=>phase==='charge'?clamp((sim.t-t0)/2,0,1):0}]);
+      HUD.engage('ENGAGE',true); HUD.status(''); },
+    engage(){ sim.running=true; phase='charge'; t0=sim.t; HUD.engage('—',false); },
+    tick(dt){
+      camDrift(sim.t,1);
+      baseClocks({shipYr:0,earthYr:0,vC:'—',distLy:phase==='done'?D_LY:0,comp:'×1'});
+      if(phase==='charge'&&sim.t-t0>2){ phase='flash'; t0=sim.t; postSet(3,0,0); }
+      else if(phase==='flash'){
+        const f=clamp((sim.t-t0)/.5,0,1);
+        postSet(3,Math.sin(f*Math.PI),f>.7?1-f:0);
+        if(f>=1){ phase='done'; sim.running=false; postSet(0,0,0); ctx.arrive();
+          ctx.finish([['EARTH ELAPSED','0 s'],['SHIP ELAPSED','0 s'],
+            ['EFFECTIVE SPEED','∞ (relocation)'],['VS LIGHT (4.25 yr)','arrived 4.25 yr sooner','ok']]); }
+      }
+    },
+    exit(){ postSet(0,0,0); }
+  };
+}
+function buildSeq(ex){
+  const f=SEQ_IMPL[ex.id];
+  if(f) return f();
+  return genericInstant(ex);
+}
+
+/* ============================================================
+   MENU / PLACARD / VIEW WIRING
+============================================================ */
+const GROUPS=[['BASELINE','BASELINE — THE CONTROL RUN'],['FICTION','FICTION — SEVEN DRIVES'],['THEORY','THEORY — FOUR PROPOSALS']];
+function buildMenu(){
+  const m=$('#menu'); m.innerHTML='';
+  GROUPS.forEach(([g,label])=>{
+    const h=document.createElement('div'); h.className='grouphead'; h.textContent=label; m.appendChild(h);
+    EXHIBITS.filter(e=>e.group===g).forEach(ex=>{
+      const idx=EXHIBITS.indexOf(ex);
+      const r=document.createElement('div'); r.className='row'; r.dataset.id=ex.id;
+      r.style.setProperty('--accent',ex.accent);
+      let barHtml='';
+      const b=ex.menu.bar;
+      if(b.type==='log'){ const wpc=clamp(Math.log10(b.v)/8*100,2,100);
+        barHtml=`<div class="track"><div class="fill" style="width:${wpc}%;background:${ex.accent}"></div></div><div class="lab">${b.lab}</div>`; }
+      else if(b.type==='instant'){ barHtml=`<div class="track"><div class="fill" style="width:100%;background:${ex.accent}"></div></div><div class="lab">${b.lab}</div>`; }
+      else { barHtml=`<div class="track"><div class="fill" style="width:100%;background:repeating-linear-gradient(90deg,${ex.accent},${ex.accent} 4px,transparent 4px,transparent 9px)"></div></div><div class="lab">${b.lab}</div>`; }
+      r.innerHTML=`<div class="num">${ex.num}</div>
+        <div><div class="name">${ex.name}</div><div class="src">${ex.menu.src}</div></div>
+        <div class="bar">${barHtml}</div>
+        <div class="klass">${ex.klass}</div>`;
+      r.addEventListener('click',()=>openExhibit(ex.id));
+      r.addEventListener('mouseenter',()=>{ sim.selIdx=idx; refreshSel(); });
+      m.appendChild(r);
+    });
+  });
+  const strip=document.createElement('div'); strip.className='strip';
+  strip.innerHTML='TEST RANGE — SOL → PROXIMA CENTAURI · 4.2465 LY · FICTION AND THEORY, SAME CLOCKS<br>↑↓ SELECT · ENTER ENGAGE · C COMPARE · ESC BACK';
+  m.appendChild(strip);
+}
+function refreshSel(){
+  document.querySelectorAll('.row').forEach(r=>r.classList.remove('sel'));
+  const ex=EXHIBITS[sim.selIdx];
+  const r=document.querySelector(`.row[data-id="${ex.id}"]`);
+  if(r){ r.classList.add('sel'); r.style.setProperty('--accent',ex.accent);
+    document.documentElement.style.setProperty('--accent',ex.accent); }
+}
+
+function renderPlacard(ex){
+  const p=$('#placard');
+  const caus=ex.causality;
+  p.innerHTML=`
+    <div class="num">${ex.num} · ${ex.group}</div>
+    <h2>${ex.name}</h2>
+    <div class="src">${ex.source}</div>
+    <span class="klass">${ex.klass}</span>
+    ${ex.quote?`<div class="quote">“${ex.quote.text}”<span class="who">— ${ex.quote.who}</span></div>`:''}
+    <section><h3>MECHANISM</h3><p>${ex.mechanism}</p></section>
+    <section><h3>WHAT PHYSICS SAYS</h3><p>${ex.physics}</p></section>
+    <section><h3>NUMBERS</h3><ul class="nums">${ex.numbers.map(n=>`<li>${n}</li>`).join('')}</ul></section>
+    <section><h3>CAUSALITY</h3>
+      <span class="chip ${caus.cls}">${caus.chip}</span>
+      ${caus.chip2?` <span class="chip ${caus.cls2}">${caus.chip2}</span>`:''}
+      <div class="causnote">${caus.note}</div></section>
+    ${ex.seealso.length?`<div class="also">SEE ALSO — ${ex.seealso.map(id=>
+      `<a data-go="${id}">${EX_BY_ID[id].num} ${EX_BY_ID[id].name}</a>`).join(' · ')}</div>`:''}
+    <div class="simnote">SIMULATION NOTES — ${ex.simnote}</div>`;
+  p.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',()=>openExhibit(a.dataset.go)));
+}
+
+function openExhibit(id){
+  const ex=EX_BY_ID[id]; if(!ex)return;
+  closeSeq();
+  sim.ex=ex; sim.selIdx=EXHIBITS.indexOf(ex);
+  HUD.setAccent(ex.accent);
+  renderPlacard(ex);
+  $('#placard').classList.remove('hidden');
+  hideSummary(); HUD.captionOff(); HUD.clearClocks();
+  HUD.route(`${ex.num} · SOL → PROXIMA CENTAURI · 4.2465 LY`);
+  setView('exhibit');
+  ctx.reset();
+  camera.rotation.set(0,0,0);
+  sim.t=0;
+  sim.seq=buildSeq(ex);
+  sim.seq.enter();
+}
+function closeSeq(){
+  if(sim.seq){ try{sim.seq.exit();}catch(e){} sim.seq=null; }
+  sim.running=false; AUDIO.stopAll();
+  postSet(0,0,0);
+  starUniforms.uBright.value=1; milkyMat.uniforms.uDim.value=1;
+  streakUniforms.uBright.value=0; streakUniforms.uStretch.value=0;
+  $('#minkowski').classList.remove('show'); $('#inset').classList.remove('show');
+  hideSummary();
+}
+function toIndex(){
+  closeSeq(); ctx.reset(); sim.ex=null;
+  HUD.setAccent('#7fd4ff');
+  setView('index'); refreshSel();
+}
+
+/* ============================================================
+   COMPARE VIEW (placeholder, completed in pass 3)
+============================================================ */
+const DESTS=[['PROXIMA CEN<span class="mini">4.25 ly</span>',4.2465],
+  ['TRAPPIST-1<span class="mini">40.7 ly</span>',40.66],
+  ['GALACTIC CORE<span class="mini">26,700 ly</span>',26670],
+  ['ANDROMEDA<span class="mini">2.54 Mly</span>',2.537e6]];
+function compCells(ex){
+  const s=ex.speed;
+  if(s.kind==='cruise')
+    return { mode:fmtC(s.c)+(s.note?`<span class="mini">${s.note}</span>`:''),
+             cells:DESTS.map(d=>fmtDur(d[1]/s.c)) };
+  switch(ex.id){
+    case 'jump': return {mode:'instant<span class="mini">spool + compute</span>',
+      cells:['0 s','0 ▲<span class="mini">chained jumps</span>','0 ▲<span class="mini">chained jumps</span>','0 ▲<span class="mini">chained jumps</span>']};
+    case 'fold': return {mode:'instant<span class="mini">Navigator willing</span>',
+      cells:['0 s','0 s','0 s','0 s']};
+    case 'improb': return {mode:'≈ instant<span class="mini">improbability collapse</span>',
+      cells:['≈ 0','≈ 0','≈ 0','≈ 0<span class="mini">distance is irrelevant; so is everything else</span>']};
+    case 'immaterium': return {mode:'unreliable ●',
+      cells:['rolled ●','rolled ●','rolled ●','rolled ●<span class="mini">the Warp does not do intergalactic</span>']};
+    case 'gate': return {mode:'instant ◆<span class="mini">dial 6.4 s</span>',
+      cells:['0 ◆','0 ◆','0 ◆','0 ◆<span class="mini">if a gate is there</span>']};
+    case 'wormhole': return {mode:'instant ◆<span class="mini">through throat</span>',
+      cells:['0 ◆','0 ◆','0 ◆','0 ◆']};
+    case 'krasnikov': return {mode:'rail ◆<span class="mini">round trip ≈ ε</span>',
+      cells:DESTS.map(d=>'lay: '+fmtDur(d[1]/0.999)+'<span class="mini">then ε forever after</span>')};
+    case 'tachyon': return {mode:'signals only',
+      cells:['—','—','—','—<span class="mini">replies may precede questions</span>']};
+  }
+  return {mode:'—',cells:['—','—','—','—']};
+}
+function buildCompare(){
+  const wrap=$('#comparewrap');
+  let html=`<h2>COMPARISON</h2>
+    <div class="note">ALL TWELVE ENTRIES · TRAVEL TIME BY DESTINATION (EARTH FRAME) · CLICK A ROW TO FLY IT<br>
+    CRUISE TIMES COMPUTED FROM THE SPEEDS ON EACH PLACARD — DERIVATIONS AND CAVEATS LIVE THERE</div>
+    <table><thead><tr><th>DRIVE</th><th>MODE</th>${DESTS.map(d=>`<th>${d[0]}</th>`).join('')}</tr></thead><tbody>`;
+  for(const ex of EXHIBITS){
+    const c=compCells(ex);
+    html+=`<tr data-id="${ex.id}" style="cursor:pointer">
+      <td><span style="color:${ex.accent}">${ex.num}</span> ${ex.name}</td>
+      <td>${c.mode}</td>${c.cells.map(x=>`<td>${x}</td>`).join('')}</tr>`;
+  }
+  html+=`</tbody></table>
+    <div class="bars"><div class="note" style="margin:0 0 10px">EFFECTIVE SPEED — LOG SCALE, ONE DECADE PER GRID STEP</div>`;
+  for(const ex of EXHIBITS){
+    const s=ex.speed; let w=0, lab='';
+    if(s.kind==='cruise'){ w=clamp(Math.max(Math.log10(s.c),.04)/8*100,1.5,100); lab=fmtC(s.c); }
+    else if(s.kind==='signal'){ w=0; lab='n/a — not a ship'; }
+    else if(s.kind==='random'){ w=100; lab='unreliable ●'; }
+    else { w=100; lab='∞ — relocation'; }
+    const dash=s.kind==='random'?`background:repeating-linear-gradient(90deg,${ex.accent},${ex.accent} 5px,transparent 5px,transparent 11px)`:`background:${ex.accent}`;
+    html+=`<div class="cbar"><div class="cname">${ex.name}</div>
+      <div class="ctrack">${w?`<div class="cfill" style="width:${w}%;${dash}"></div>`:''}</div>
+      <div class="cval">${lab}</div></div>`;
+  }
+  html+=`</div>
+    <div class="legend">◆ INFRASTRUCTURE MUST REACH THE DESTINATION AT SUBLIGHT FIRST — GATES, MOUTHS, RAIL<br>
+    ▲ RANGE-LIMITED PER JUMP (RED LINE) · ● TRANSIT TIME IS A RANDOM VARIABLE · ∞ INSTANTANEOUS RELOCATION</div>
+    <div class="thesis">Faster than light, relativity, causality — pick two. Every exhibit chooses differently.
+    Light remains the only entry with no footnote.</div>`;
+  wrap.innerHTML=html;
+  wrap.querySelectorAll('tr[data-id]').forEach(tr=>tr.addEventListener('click',()=>{
+    openExhibit(tr.dataset.id);
+  }));
+}
+
+/* ============================================================
+   INPUT
+============================================================ */
+$('#brand').addEventListener('click',toIndex);
+$('#btnIndex').addEventListener('click',toIndex);
+$('#btnCompare').addEventListener('click',()=>{ if(sim.view==='compare'){ setView(sim.ex?'exhibit':'index'); }
+  else { buildCompare(); setView('compare'); } });
+const sndBtn=$('#btnSound');
+function syncSnd(){ sndBtn.textContent=AUDIO.muted?'SOUND OFF':'SOUND ON'; sndBtn.classList.toggle('on',!AUDIO.muted); }
+sndBtn.addEventListener('click',()=>{ AUDIO.unlock(); AUDIO.setMuted(!AUDIO.muted); syncSnd(); });
+syncSnd();
+HUD.engageBtn.addEventListener('click',()=>{ AUDIO.unlock();
+  if(sim.seq&&!sim.running) sim.seq.engage(); });
+$('#ptab').addEventListener('click',()=>$('#placard').classList.toggle('hidden'));
+$('#sumAgain').addEventListener('click',()=>{ openExhibit(sim.ex.id); });
+$('#sumIndex').addEventListener('click',toIndex);
+$('#sumNext').addEventListener('click',()=>{
+  const i=(EXHIBITS.indexOf(sim.ex)+1)%EXHIBITS.length; openExhibit(EXHIBITS[i].id); });
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ if(sim.view==='compare')setView(sim.ex?'exhibit':'index');
+    else toIndex(); }
+  else if(e.key==='c'||e.key==='C'){ $('#btnCompare').click(); }
+  else if(e.key==='m'||e.key==='M'){ sndBtn.click(); }
+  else if(sim.view==='index'){
+    if(e.key==='ArrowDown'){ sim.selIdx=(sim.selIdx+1)%EXHIBITS.length; refreshSel(); e.preventDefault(); }
+    else if(e.key==='ArrowUp'){ sim.selIdx=(sim.selIdx-1+EXHIBITS.length)%EXHIBITS.length; refreshSel(); e.preventDefault(); }
+    else if(e.key==='Enter'){ openExhibit(EXHIBITS[sim.selIdx].id); }
+  }
+  else if(sim.view==='exhibit'){
+    if(e.key==='Enter'&&sim.seq&&!sim.running){ AUDIO.unlock(); sim.seq.engage(); }
+    else if(e.key==='Tab'){ $('#placard').classList.toggle('hidden'); e.preventDefault(); }
+  }
+});
+
+/* ============================================================
+   MAIN LOOP
+============================================================ */
+const clock=new THREE.Clock();
+let hudAcc=0;
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.05);
+  sim.t+=dt;
+  const t=clock.elapsedTime;
+  starUniforms.uTime.value=t; POST.uTime.value=t;
+  proxUniforms.uTime.value=t;
+  proxUniforms.uGlow.value=1+Math.max(0,Math.sin(t*.31)-.92)*6; // occasional M-dwarf flare
+  starGroup.rotation.y+=dt*.0008;
+  if(sim.seq){ sim.seq.tick(dt); }
+  else { camDrift(t,.5); }
+  hudAcc+=dt; if(hudAcc>.12){ hudAcc=0; HUD.tickGauges(); }
+  composer.render();
+}
+addEventListener('resize',()=>{
+  camera.aspect=W()/H(); camera.updateProjectionMatrix();
+  renderer.setSize(W(),H()); composer.setSize(W(),H());
+  POST.uAspect.value=W()/H();
+});
+
+/* boot */
+buildMenu(); refreshSel(); setView('index');
+window.SL={sim,openExhibit,toIndex,EXHIBITS,POST,postSet,camera,scene,THREE};   // console handle
+requestAnimationFrame(()=>{ fade(false); });
+animate();
+</script>
+</body>
+</html>
