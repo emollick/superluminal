@@ -2329,6 +2329,7 @@ function openExhibit(id){
   hideSummary(); HUD.captionOff(); HUD.clearClocks();
   HUD.route(`${ex.num} · SOL → PROXIMA CENTAURI · 4.2465 LY`);
   setView('exhibit');
+  writeHash(ex.id);
   ctx.reset();
   camera.rotation.set(0,0,0);
   sim.t=0;
@@ -2348,6 +2349,24 @@ function toIndex(){
   closeSeq(); ctx.reset(); sim.ex=null;
   HUD.setAccent('#7fd4ff');
   setView('index'); refreshSel();
+  writeHash('');
+}
+
+/* ---- deep-link routing: reflect the current view in location.hash so any
+   exhibit or the compare table can be shared and restored. replaceState keeps
+   one history entry per real navigation and never fires hashchange, so routing
+   writes can't loop back into routeFromHash. ---- */
+function writeHash(h){
+  const want = h ? '#'+h : '';
+  if((location.hash||'')!==want){
+    history.replaceState(null,'', want || (location.pathname+location.search));
+  }
+}
+function routeFromHash(){
+  const h=decodeURIComponent((location.hash||'').replace(/^#/,'')).trim();
+  if(h==='compare'){ buildCompare(); setView('compare'); return; }
+  if(h && EX_BY_ID[h]){ openExhibit(h); return; }
+  toIndex();   // empty or unknown hash falls back to the index
 }
 
 /* ============================================================
@@ -2423,8 +2442,8 @@ function buildCompare(){
 ============================================================ */
 $('#brand').addEventListener('click',toIndex);
 $('#btnIndex').addEventListener('click',toIndex);
-$('#btnCompare').addEventListener('click',()=>{ if(sim.view==='compare'){ setView(sim.ex?'exhibit':'index'); }
-  else { buildCompare(); setView('compare'); } });
+$('#btnCompare').addEventListener('click',()=>{ if(sim.view==='compare'){ setView(sim.ex?'exhibit':'index'); writeHash(sim.ex?sim.ex.id:''); }
+  else { buildCompare(); setView('compare'); writeHash('compare'); } });
 const sndBtn=$('#btnSound');
 function syncSnd(){ sndBtn.textContent=AUDIO.muted?'SOUND OFF':'SOUND ON'; sndBtn.classList.toggle('on',!AUDIO.muted); }
 sndBtn.addEventListener('click',()=>{ AUDIO.unlock(); AUDIO.setMuted(!AUDIO.muted); syncSnd(); });
@@ -2486,7 +2505,8 @@ addEventListener('resize',()=>{
 });
 
 /* boot */
-buildMenu(); refreshSel(); setView('index');
+buildMenu(); refreshSel(); routeFromHash();
+window.addEventListener('hashchange',routeFromHash);   // browser back/forward + manual edits
 window.SL={sim,openExhibit,toIndex,EXHIBITS,POST,postSet,camera,scene,THREE};   // console handle
 requestAnimationFrame(()=>{ fade(false); });
 animate();
